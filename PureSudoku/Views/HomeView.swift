@@ -3,9 +3,9 @@ import SwiftUI
 /// The Play tab (CODESPEC 3.1): the date and the moon, the title, the Continue card, the
 /// five levels and saved imports. Import is the round button beside the tab bar.
 struct HomeView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
-    @ObservedObject var viewModel: MainMenuViewModel
+    var viewModel: MainMenuViewModel
     let onContinue: (Difficulty) -> Void
     let onNew: (Difficulty) -> Void
     let onOpenImport: (ImportedGame) -> Void

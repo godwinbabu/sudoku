@@ -3,17 +3,17 @@ import SwiftUI
 /// The Journal tab (CODESPEC 3.3): the streak and week, the Solved table, Assists, More
 /// (the settings the design does not place) and About. Every control is drawn from the palette.
 struct JournalView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @StateObject private var viewModel: StatsViewModel
-    @StateObject private var settingsModel: SettingsViewModel
+    @State private var viewModel: StatsViewModel
+    @State private var settingsModel: SettingsViewModel
     @State private var confirmsClear = false
 
-    /// The model is an autoclosure: StateObject builds it once, not on every parent redraw (issue 70).
+    /// The model is an autoclosure: State builds it once, not on every parent redraw (issue 70).
     init(viewModel: @autoclosure @escaping () -> StatsViewModel, settings: @autoclosure @escaping () -> SettingsViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
-        _settingsModel = StateObject(wrappedValue: settings())
+        _viewModel = State(wrappedValue: viewModel())
+        _settingsModel = State(wrappedValue: settings())
     }
 
     var body: some View {
@@ -288,7 +288,7 @@ struct JournalView: View {
 
 /// The SIL Open Font License texts the bundled fonts require (Resources/Fonts), read from the app bundle.
 struct LicencesView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.dismiss) private var dismiss
 

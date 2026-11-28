@@ -5,18 +5,18 @@ import UIKit
 /// Import (BYOS, CODESPEC 3.4): Source, Reading, then Check the grid. Pushed from Home, never a sheet.
 struct ImportPuzzleView: View {
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @StateObject private var viewModel: ImportPuzzleViewModel
+    @State private var viewModel: ImportPuzzleViewModel
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var showCamera = false
     @State private var showPhotos = false
     let onStart: (ImportedGame) -> Void
 
-    /// The model is an autoclosure: StateObject builds it once, not on every parent redraw (issue 70).
+    /// The model is an autoclosure: State builds it once, not on every parent redraw (issue 70).
     init(viewModel: @autoclosure @escaping () -> ImportPuzzleViewModel, onStart: @escaping (ImportedGame) -> Void) {
-        _viewModel = StateObject(wrappedValue: viewModel())
+        _viewModel = State(wrappedValue: viewModel())
         self.onStart = onStart
     }
 
@@ -33,7 +33,7 @@ struct ImportPuzzleView: View {
         .background(theme.bg.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .statusBarHidden(controller.isNight)
-        .onChangeOf(selectedPhoto) { newItem in
+        .onChange(of: selectedPhoto) { _, newItem in
             guard let newItem else { return }
             let token = viewModel.beginPhotoRequest()
             Task {
@@ -57,7 +57,7 @@ struct ImportPuzzleView: View {
             viewModel.discardIfUnused()
         }
         // The first-night screen is drawn from the app root; a system screen would sit above it.
-        .onChangeOf(controller.showsFirstNight) { shows in
+        .onChange(of: controller.showsFirstNight) { _, shows in
             if shows {
                 showCamera = false
                 showPhotos = false
@@ -294,8 +294,7 @@ struct ImportPuzzleView: View {
     private func legendLine<Swatch: View>(bold: String, rest: String, @ViewBuilder swatch: () -> Swatch) -> some View {
         HStack(alignment: .top, spacing: 10) {
             swatch().accessibilityHidden(true)
-            // foregroundColor: Text's own foregroundStyle, which keeps `+` working, needs iOS 17.
-            (Text(bold).fontWeight(.semibold).foregroundColor(theme.ink) + Text(" " + rest))
+            (Text(bold).fontWeight(.semibold).foregroundStyle(theme.ink) + Text(" " + rest))
                 .psFont(14).lineSpacing(2).foregroundStyle(theme.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }

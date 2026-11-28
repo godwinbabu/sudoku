@@ -1,54 +1,57 @@
 import Foundation
+import Observation
 
 /// The live play time, published on its own so a tick redraws only the timer label, not the game
 /// screen (issue 70). `GameState.elapsedSeconds` takes the time when the timer stops or the game saves.
 @MainActor
-final class GameClock: ObservableObject {
-    @Published var seconds = 0
+@Observable
+final class GameClock {
+    var seconds = 0
 }
 
 @MainActor
-final class GameViewModel: ObservableObject {
+@Observable
+final class GameViewModel {
     /// Every change (a move, an undo) and every tick also refreshes `isStuck`.
-    @Published var state: GameState { didSet { updateStuck() } }
+    var state: GameState { didSet { updateStuck() } }
     let clock = GameClock()
-    @Published var selectedCellID: UUID?
-    @Published var inputMode: InputMode
-    @Published var showTimer: Bool
+    var selectedCellID: UUID?
+    var inputMode: InputMode
+    var showTimer: Bool
     /// The open hint, if any (CODESPEC 6.3.1).
-    @Published var hint: HintSession?
+    var hint: HintSession?
     /// What the last Check found, shown in the hint slot until the next move or hint (QA #49).
-    @Published var checkMessage: String?
+    var checkMessage: String?
     /// The open coach, if any (CODESPEC 6.3.3). Never open at the same time as `hint`.
-    @Published var coach: CoachSession?
+    var coach: CoachSession?
     /// No correct placement for `stuckAfterSeconds` of play: the Hint tool offers the coach.
-    @Published var isStuck = false
+    var isStuck = false
     static let stuckAfterSeconds = 120
     /// Play time at the last correct placement (or when the coach last opened).
-    var progressSeconds = 0
-    var correctCount = 0
-    var progressPuzzleID: String?
+    @ObservationIgnored var progressSeconds = 0
+    @ObservationIgnored var correctCount = 0
+    @ObservationIgnored var progressPuzzleID: String?
 
-    var onCompletion: ((GameState) -> Void)?
-    var onNewGame: (() async -> GameState?)?
-    var onSave: ((GameState) -> Void)?
+    @ObservationIgnored var onCompletion: ((GameState) -> Void)?
+    @ObservationIgnored var onNewGame: (() async -> GameState?)?
+    @ObservationIgnored var onSave: ((GameState) -> Void)?
     /// Restart threw away this many seconds of an unfinished game; the played total keeps them.
-    var onTimeDiscarded: ((Int) -> Void)?
+    @ObservationIgnored var onTimeDiscarded: ((Int) -> Void)?
     /// Learning (CODESPEC 12.4): the player found a technique without a hint (technique, puzzle id).
     /// The move comes along so progress can credit each move of each puzzle once, across sessions.
-    var onTechniqueFound: (@MainActor (Technique, String, MasteryJudge.Move) -> Void)?
+    @ObservationIgnored var onTechniqueFound: (@MainActor (Technique, String, MasteryJudge.Move) -> Void)?
     /// A hint opened (technique if it shows one, the cells and digits it shows, puzzle id). The
     /// learning ledger records it at once, so no later edit can take it back (CODESPEC 12.4).
-    var onHintShown: ((Technique?, [CellDigit], String) -> Void)?
+    @ObservationIgnored var onHintShown: ((Technique?, [CellDigit], String) -> Void)?
     /// Practice game from a lesson: not saved, no stats, no New Puzzle (CODESPEC 12.5).
-    var isPractice = false
+    @ObservationIgnored var isPractice = false
 
-    @Published var pendingAction: PendingAction?
-    @Published private(set) var canUndo: Bool = false
-    @Published private(set) var isTimerRunning: Bool = false
-    @Published private(set) var isPaused: Bool = false
+    var pendingAction: PendingAction?
+    private(set) var canUndo: Bool = false
+    private(set) var isTimerRunning: Bool = false
+    private(set) var isPaused: Bool = false
     /// True while a new puzzle is being generated; further New Puzzle requests are ignored.
-    @Published private(set) var isPreparingNewPuzzle = false
+    private(set) var isPreparingNewPuzzle = false
 
     enum PendingAction: Identifiable {
         case reset
@@ -92,27 +95,27 @@ final class GameViewModel: ObservableObject {
     }
 
     /// nonisolated(unsafe): only `deinit` touches it off the main actor, when nothing else can.
-    nonisolated(unsafe) private var timer: Timer?
+    @ObservationIgnored nonisolated(unsafe) private var timer: Timer?
     /// When the running stretch started; time since then is not in `state` yet. Nil while stopped.
-    private var runningSince: Date?
+    @ObservationIgnored private var runningSince: Date?
     /// The part of a second left over when the timer last stopped, carried into the next stretch.
-    private var carriedFraction: TimeInterval = 0
+    @ObservationIgnored private var carriedFraction: TimeInterval = 0
     /// The next timed autosave while the timer runs (a deadline, so a late tick can't skip one).
-    private var nextAutosave: Date?
-    private var isManuallyPaused = false
-    private var isBackgroundPaused = false
+    @ObservationIgnored private var nextAutosave: Date?
+    @ObservationIgnored private var isManuallyPaused = false
+    @ObservationIgnored private var isBackgroundPaused = false
     /// False while the game screen is off screen (a pushed lesson): the timer never runs then.
-    private var isSceneVisible = true
-    private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private var isSceneVisible = true
+    @ObservationIgnored private var saveTask: Task<Void, Never>?
     /// Delay before an edit is saved (CODESPEC 8: autosave every few seconds, debounced).
-    var autosaveDelayNanoseconds: UInt64 = 2_000_000_000
+    @ObservationIgnored var autosaveDelayNanoseconds: UInt64 = 2_000_000_000
     private let autosaveInterval: TimeInterval = 10
     var settings: Settings
     private let validator: SudokuValidator
     private let timeProvider: TimeProvider
     let hintService: SudokuGeneratorService
-    private var undoStack: [GameState] = []
-    var hintRequestToken = 0
+    @ObservationIgnored private var undoStack: [GameState] = []
+    @ObservationIgnored var hintRequestToken = 0
 
     init(state: GameState, settings: Settings, validator: SudokuValidator, timeProvider: TimeProvider, hintService: SudokuGeneratorService = SudokuGeneratorService()) {
         self.state = state

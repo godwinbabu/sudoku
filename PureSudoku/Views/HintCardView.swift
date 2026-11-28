@@ -53,7 +53,7 @@ struct HintCardView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hintPanel")
         // Each new step is read out, as lesson steps are.
-        .onChangeOf(session.level) { _ in
+        .onChange(of: session.level) {
             UIAccessibility.post(notification: .announcement, argument: session.accessibilityText(names))
         }
     }

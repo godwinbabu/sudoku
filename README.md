@@ -14,7 +14,7 @@ Sudoku Masters is an offline Sudoku app for iPhone and iPad. It teaches solving 
 
 ## Requirements
 
-- iOS 16 or later.
+- iOS 18 or later.
 - Full Xcode. The Command Line Tools alone cannot build the app.
 
 ## Build and test

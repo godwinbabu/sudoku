@@ -4,7 +4,7 @@ import UIKit
 /// The curriculum (CODESPEC 12.5): the Up next card, then every technique in five tiers, each
 /// a grouped list. A plain stack, not a List: List rows add system chevrons, which stay grey at night.
 struct LearnView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
 
     var body: some View {
@@ -113,7 +113,7 @@ struct LearnView: View {
 
 /// One lesson (CODESPEC 12.5): a board you step through, then Practise. Pushed, never a sheet.
 struct LessonView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

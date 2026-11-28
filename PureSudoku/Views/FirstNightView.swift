@@ -3,7 +3,7 @@ import SwiftUI
 /// First night (CODESPEC 11.3): welcome → Find my lowest glow → result. Shown once, the first time
 /// Night is active while `calibrated` is false. Skip applies Lights out.
 struct FirstNightView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psType) private var type
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step = Step.welcome

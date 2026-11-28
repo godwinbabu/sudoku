@@ -1,16 +1,18 @@
 import Foundation
+import Observation
 
 /// Drift (CODESPEC 11.3): during a night game, glow eases down and warmth eases up, one point each
 /// every 90 s, up to 20. A session offset only; it is never written to settings.
 @MainActor
-final class DriftController: ObservableObject {
+@Observable
+final class DriftController {
     static let interval: TimeInterval = 90
     static let maxSteps = 20
 
-    @Published private(set) var steps = 0
+    private(set) var steps = 0
     private let clock: TimeProvider
-    private var startedAt: Date?
-    private var lastUpdate: Date?
+    @ObservationIgnored private var startedAt: Date?
+    @ObservationIgnored private var lastUpdate: Date?
 
     init(clock: TimeProvider = SystemTimeProvider()) {
         self.clock = clock

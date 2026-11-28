@@ -4,15 +4,15 @@ import SwiftUI
 /// the app, not a system sheet, so it never renders light at night. Changing Appearance re-themes it
 /// at once, and the screen behind repaints live.
 struct NightSheetView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @StateObject private var viewModel: SettingsViewModel
+    @State private var viewModel: SettingsViewModel
     @State private var calibrating = false
 
-    /// The model is an autoclosure: StateObject builds it once, not on every parent redraw (issue 70).
+    /// The model is an autoclosure: State builds it once, not on every parent redraw (issue 70).
     init(viewModel: @autoclosure @escaping () -> SettingsViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
+        _viewModel = State(wrappedValue: viewModel())
     }
 
     var body: some View {
@@ -218,10 +218,10 @@ struct NightSheetView: View {
 /// Night after dark's hours: tonight's sun times, or the fixed hours with − / + (15 min steps), and the
 /// switch between the two. Location is used only from here, and only when chosen (CODESPEC 7.1).
 private struct AfterDarkHours: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     let theme: PSPalette
     let settings: Settings
-    @ObservedObject var viewModel: SettingsViewModel
+    var viewModel: SettingsViewModel
 
     var body: some View {
         let scheduler = controller.afterDark

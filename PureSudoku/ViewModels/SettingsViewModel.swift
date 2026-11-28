@@ -1,23 +1,14 @@
 import Foundation
-import Combine
+import Observation
 
 @MainActor
-final class SettingsViewModel: ObservableObject {
-    @Published private(set) var settings: Settings
-
+@Observable
+final class SettingsViewModel {
     private let controller: AppController
-    private var cancellables: Set<AnyCancellable> = []
+    var settings: Settings { controller.settings }
 
     init(controller: AppController) {
         self.controller = controller
-        self.settings = controller.settings
-
-        controller.$settings
-            .receive(on: RunLoop.main)
-            .sink { [weak self] newSettings in
-                self?.settings = newSettings
-            }
-            .store(in: &cancellables)
     }
 
     func setAppearance(_ value: Appearance) {
