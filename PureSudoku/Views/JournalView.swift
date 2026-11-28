@@ -6,19 +6,19 @@ struct JournalView: View {
     @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var viewModel: StatsViewModel
-    @State private var settingsModel: SettingsViewModel
+    private let viewModel: StatsViewModel
+    private let settingsModel: SettingsViewModel
     @State private var confirmsClear = false
 
-    /// The model is an autoclosure: State builds it once, not on every parent redraw (issue 70).
-    init(viewModel: @autoclosure @escaping () -> StatsViewModel, settings: @autoclosure @escaping () -> SettingsViewModel) {
-        _viewModel = State(wrappedValue: viewModel())
-        _settingsModel = State(wrappedValue: settings())
+    /// These view models only read the controller, so a fresh one per redraw costs nothing and holds no state.
+    init(viewModel: StatsViewModel, settings: SettingsViewModel) {
+        self.viewModel = viewModel
+        settingsModel = settings
     }
 
     var body: some View {
         let settings = settingsModel.settings
-        ScrollView(showsIndicators: false) {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenHead(title: "Journal", line: "Nothing here leaves this \(ScreenLayout.deviceName)")
                 Group {
@@ -35,7 +35,7 @@ struct JournalView: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 24)
-        }
+        }.scrollIndicators(.hidden)
         .overlay {
             if confirmsClear {
                 ConfirmPanel(theme: theme, title: "Clear all import photos?",

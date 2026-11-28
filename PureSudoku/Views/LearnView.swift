@@ -8,7 +8,7 @@ struct LearnView: View {
     @Environment(\.psPalette) private var theme
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenHead(title: "Learn", line: "\(Lesson.techniques.count) techniques in \(LearnTier.allCases.count) tiers")
                 Group {
@@ -34,7 +34,7 @@ struct LearnView: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 24)
-        }
+        }.scrollIndicators(.hidden)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("learnView")
     }
@@ -125,7 +125,7 @@ struct LessonView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            ScrollView(showsIndicators: false) {
+            ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(technique.displayName)
                         .psFont(33, weight: .heavy, design: .serif)
@@ -140,7 +140,7 @@ struct LessonView: View {
                     content.padding(.top, 10)
                 }
                 .padding(.horizontal, 16)
-            }
+            }.scrollIndicators(.hidden)
             if let lesson { footer(lesson) }
         }
         .background(theme.bg.ignoresSafeArea())

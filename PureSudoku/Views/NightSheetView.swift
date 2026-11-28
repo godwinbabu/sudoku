@@ -7,12 +7,12 @@ struct NightSheetView: View {
     @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var viewModel: SettingsViewModel
+    private let viewModel: SettingsViewModel
     @State private var calibrating = false
 
-    /// The model is an autoclosure: State builds it once, not on every parent redraw (issue 70).
-    init(viewModel: @autoclosure @escaping () -> SettingsViewModel) {
-        _viewModel = State(wrappedValue: viewModel())
+    /// These view models only read the controller, so a fresh one per redraw costs nothing and holds no state.
+    init(viewModel: SettingsViewModel) {
+        self.viewModel = viewModel
     }
 
     var body: some View {
@@ -26,7 +26,7 @@ struct NightSheetView: View {
                 // The side padding sits inside the scroll view, so a drag anywhere across the panel scrolls it.
                 ViewThatFits(in: .vertical) {
                     panel(settings).padding([.horizontal, .bottom], 16)
-                    ScrollView(showsIndicators: false) { panel(settings).padding([.horizontal, .bottom], 16) }
+                    ScrollView { panel(settings).padding([.horizontal, .bottom], 16) }.scrollIndicators(.hidden)
                 }
             }
             .padding(.top, 8)

@@ -73,13 +73,13 @@ struct GameView: View {
                 // The header, board, tools and keypad must fit one screen (CODESPEC 9): the board,
                 // tools and keys keep a fixed size and show the Large Content Viewer instead.
                 if scrolls {
-                    ScrollView(showsIndicators: false) {
+                    ScrollView {
                         VStack(spacing: 0) {
                             header(theme: theme)
                             boardArea(theme: theme, side: side).padding(.top, 8)
                             hintArea(theme: theme, isDone: isDone, grows: true)
                         }
-                    }
+                    }.scrollIndicators(.hidden)
                     bars(theme: theme)
                         .padding(.horizontal, 12)
                         .padding(.bottom, barsBottom)

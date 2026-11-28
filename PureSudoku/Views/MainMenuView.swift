@@ -5,14 +5,14 @@ import SwiftUI
 /// tab's root screen, so anything pushed (a game, a lesson, Display & Night) covers it.
 struct MainMenuView: View {
     @Environment(AppController.self) private var controller
-    @State private var viewModel: MainMenuViewModel
+    private let viewModel: MainMenuViewModel
     @State private var tab = AppTab.play
     /// Set by the tab bar's import button on Learn or Journal: Play opens the import flow when it shows.
     @State private var wantsImport = false
 
-    /// The model is an autoclosure: State builds it once, not on every parent redraw (issue 70).
-    init(viewModel: @autoclosure @escaping () -> MainMenuViewModel) {
-        _viewModel = State(wrappedValue: viewModel())
+    /// These view models only read the controller, so a fresh one per redraw costs nothing and holds no state.
+    init(viewModel: MainMenuViewModel) {
+        self.viewModel = viewModel
     }
 
     var body: some View {
@@ -86,7 +86,7 @@ private struct PlayTab: View {
                     }
                 }
                 .navigationDestination(for: ImportRoute.self) { _ in
-                    ImportPuzzleView(viewModel: ImportPuzzleViewModel(controller: controller)) { imported in
+                    ImportPuzzleView(make: { ImportPuzzleViewModel(controller: controller) }) { imported in
                         if !path.isEmpty { path.removeLast() }
                         openImportedGame(imported)
                     }

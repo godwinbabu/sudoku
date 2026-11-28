@@ -14,7 +14,7 @@ struct HomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenHead(title: "Sudoku Masters", line: viewModel.dateLine())
                 Group {
@@ -34,7 +34,7 @@ struct HomeView: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 24)
-        }
+        }.scrollIndicators(.hidden)
         .overlay { confirmation }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("homeView")
@@ -238,7 +238,7 @@ struct ConfirmPanel: View {
     let onDismiss: () -> Void
     let onConfirm: () -> Void
 
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     private var dim: Double { theme.isNight ? 0.92 : 0.18 }
 
     var body: some View {
@@ -266,7 +266,7 @@ struct ConfirmPanel: View {
         }
         // The column is not the window on iPad: dim the sides too (CODESPEC 0).
         .onAppear { controller.sideDim = dim; controller.dismissSideDim = onDismiss }
-        .onChangeOf(dim) { controller.sideDim = $0 }
+        .onChange(of: dim) { _, new in controller.sideDim = new }
         .onDisappear { controller.sideDim = 0; controller.dismissSideDim = nil }
     }
 

@@ -23,13 +23,13 @@ struct FirstNightView: View {
                 // Centred, so the eye rests on the tiles; scrolls when large text no longer fits.
                 ViewThatFits(in: .vertical) {
                     calibrate
-                    ScrollView(showsIndicators: false) { calibrate.padding(.top, 76) }
+                    ScrollView { calibrate.padding(.top, 76) }.scrollIndicators(.hidden)
                 }
             case .welcome, .result:
                 // Large text that no longer fits the screen scrolls (CODESPEC 9).
                 ViewThatFits(in: .vertical) {
                     message
-                    ScrollView(showsIndicators: false) { message }
+                    ScrollView { message }.scrollIndicators(.hidden)
                 }
             }
         }
