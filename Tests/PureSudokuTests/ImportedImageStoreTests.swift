@@ -88,6 +88,22 @@ final class ImportImageLifecycleTests: XCTestCase {
         XCTAssertTrue(imageExists(id, in: dir))
     }
 
+    /// A cleanup skipped while a photo saves runs when the save ends, so a deleted import's photo goes.
+    func testSkippedCleanupRunsAfterTheSave() async throws {
+        let (controller, dir) = makeTestController()
+        let firstSaved = await controller.saveImportedImage(image())
+        let first = try XCTUnwrap(firstSaved)
+        let made = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: first)
+        let game = try XCTUnwrap(made)
+        let photo = image()
+        let save = Task { await controller.saveImportedImage(photo) }
+        await Task.yield()
+        controller.deleteImportedGame(id: game.id)
+        let saved = await save.value
+        XCTAssertNotNil(saved)
+        XCTAssertFalse(imageExists(first, in: dir), "the deleted import's photo is cleaned up")
+    }
+
     func testEveryImportKeepsItsImage() async throws {
         let (controller, dir) = makeTestController()
         let firstSaved = await controller.saveImportedImage(image())

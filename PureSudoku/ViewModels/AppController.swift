@@ -516,7 +516,10 @@ final class AppController: ObservableObject {
             : Set(importedGames.compactMap { $0.gameState.puzzle.importImageID }).union(pendingImageIDs)
         guard settings.keepImportImages else { return nil }
         imageSavesInFlight += 1
-        defer { imageSavesInFlight -= 1 }
+        defer { // a cleanup skipped during the save runs now
+            imageSavesInFlight -= 1
+            if imageSavesInFlight == 0 { cleanupImportImages() }
+        }
         let store = imageStore
         guard let id = await Task.detached(priority: .userInitiated, operation: { store.save(image: image, inUse: inUse) }).value else { return nil }
         pendingImageIDs.insert(id)

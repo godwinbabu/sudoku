@@ -113,8 +113,8 @@ struct SudokuPuzzle: Codable, Equatable, Identifiable {
 }
 
 extension String {
-    /// True for exactly 81 ASCII digits (0 is an empty cell).
-    var isSudokuGrid: Bool { utf8.count == 81 && utf8.allSatisfy { (48...57).contains($0) } }
+    /// True for exactly 81 ASCII digits (0 is an empty cell). "." also reads as empty: older imports may hold it.
+    var isSudokuGrid: Bool { utf8.count == 81 && utf8.allSatisfy { (48...57).contains($0) || $0 == 46 } }
 
     /// The digits of a grid string; 0 for an empty or unreadable character.
     var sudokuDigits: [Int] { map { Int(String($0)) ?? 0 } }

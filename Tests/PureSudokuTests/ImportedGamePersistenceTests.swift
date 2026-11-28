@@ -86,4 +86,25 @@ final class ImportedGamePersistenceTests: XCTestCase {
         let relaunched = AppController(persistence: manager, timeProvider: MockTimeProvider(), imageStore: store)
         XCTAssertEqual(relaunched.importedGames.count, 1)
     }
+
+    /// A save from before the grid was normalised may hold dots; it must load, not be set aside.
+    @MainActor
+    func testLaunchLoadsAnImportWithADottedGrid() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let manager = PersistenceManager(directory: directory)
+        var state = TestData.newGameState()
+        state.puzzle = SudokuPuzzle(id: "dots", difficulty: .easy, initialGrid: TestData.puzzle.initialGrid,
+                                    solutionGrid: TestData.puzzle.solutionGrid, source: .imported)
+        try manager.save([ImportedGame(gameState: state)], to: "imported_games.json")
+        let url = directory.appendingPathComponent("imported_games.json")
+        let dotted = TestData.puzzle.initialGrid.replacingOccurrences(of: "0", with: ".")
+        let text = try String(contentsOf: url, encoding: .utf8)
+        try text.replacingOccurrences(of: "\"initialGrid\":\"\(TestData.puzzle.initialGrid)\"", with: "\"initialGrid\":\"\(dotted)\"")
+            .write(to: url, atomically: true, encoding: .utf8)
+        XCTAssertTrue(try String(contentsOf: url, encoding: .utf8).contains(dotted), "the fixture really holds dots")
+
+        let controller = AppController(persistence: manager, timeProvider: MockTimeProvider(),
+                                       imageStore: ImportedImageStore(directory: directory.appendingPathComponent("ImportedImages")))
+        XCTAssertEqual(controller.importedGames.count, 1)
+    }
 }
