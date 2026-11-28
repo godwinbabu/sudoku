@@ -4,7 +4,7 @@ import UIKit
 /// Window-size layout rules (CODESPEC 0). Pure functions, so they are easy to test.
 enum ScreenLayout {
     /// The widest the app's single column gets. Wider windows centre it on the background.
-    static let maxContentWidth: CGFloat = 720
+    static let maxContentWidth: CGFloat = 840
 
     /// "iPhone" or "iPad", for text such as "stays on this iPhone". Any other device reads as iPhone.
     static func deviceName(model: String) -> String {

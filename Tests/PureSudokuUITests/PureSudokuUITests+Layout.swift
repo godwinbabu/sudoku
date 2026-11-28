@@ -39,7 +39,7 @@ extension PureSudokuUITests {
         let first = cells.element(boundBy: 0).frame, last = cells.element(boundBy: 80).frame
         let side = last.maxX - first.minX
         XCTAssertEqual(side, last.maxY - first.minY, accuracy: 2, "the board is square", file: file, line: line)
-        XCTAssertLessThanOrEqual(side, 720, file: file, line: line)
+        XCTAssertLessThanOrEqual(side, 828, file: file, line: line)
         XCTAssertGreaterThanOrEqual(first.minX, window.minX, file: file, line: line)
     }
 

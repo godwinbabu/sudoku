@@ -61,7 +61,7 @@ extension PureSudokuUITests {
     }
 
     /// Scrolls toward `button` until it can be tapped, then asserts it. The drag runs down the right
-    /// edge of the column (720 pt at most, centred on wide windows), outside the sliders, which would take it,
+    /// edge of the column (840 pt at most, centred on wide windows), outside the sliders, which would take it,
     /// and without a fling that could pass the button.
     private func assertReachable(_ button: XCUIElement, _ id: String, in app: XCUIApplication) {
         XCTAssertTrue(button.waitForExistence(timeout: 2), id)

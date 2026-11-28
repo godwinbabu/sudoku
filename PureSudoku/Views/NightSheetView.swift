@@ -42,6 +42,7 @@ struct NightSheetView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: calibrating)
             // The backdrop always shows above the panel, so a tap there can close it.
             .padding(.top, 56)
+            .psColumn() // the backdrop above spans the whole window; the panel stays in the column
         }
         // The system status bar is white in dark mode, brighter than any ink.
         .statusBarHidden(theme.isNight)

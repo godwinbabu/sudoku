@@ -21,13 +21,14 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            MainMenuView(viewModel: MainMenuViewModel(controller: controller))
+            // One column on wide windows (iPad); the palette fills the rest (CODESPEC 0).
+            MainMenuView(viewModel: MainMenuViewModel(controller: controller)).psColumn()
             // Custom panels over every screen, never system sheets, so nothing renders light at night.
             if controller.showsNightSheet {
                 NightSheetView(viewModel: SettingsViewModel(controller: controller)).transition(.opacity).zIndex(1)
             }
             if controller.showsFirstNight {
-                FirstNightView().transition(.opacity).zIndex(2)
+                FirstNightView().psColumn().transition(.opacity).zIndex(2)
             }
         }
         // In the strip updateDisplay reserves just below the safe area, so it never covers a control. No fill:
@@ -53,8 +54,6 @@ struct RootView: View {
                 .allowsHitTesting(false)
             }
         }
-        // One column on wide windows (iPad); the palette fills the rest (CODESPEC 0).
-        .psColumn()
         .background(controller.palette.bg.ignoresSafeArea())
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: controller.showsNightSheet)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsFirstNight)

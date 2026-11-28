@@ -10,8 +10,8 @@ Each section ends with the tests it needs. Code comments cite the section number
 
 - Display name: Sudoku Masters. The target, module, bundle id and test targets keep the name PureSudoku.
 - Platform: iOS, on iPhone and iPad.
-  - Layout follows the window size, not the device. The app works in a full screen, Split View, Slide Over, Stage Manager and on a foldable iPhone that resizes at run time. A window must be at least about 490 pt tall: the board is never smaller than 120 pt, and the keypad needs the rest (3.2).
-  - Content is one column. The column is at most 720 pt wide and centred; the screen's background fills the rest. The board is square and never wider than the column.
+  - Layout follows the window size, not the device. The app works in a full screen, Split View, Slide Over, Stage Manager and on a foldable iPhone that resizes at run time.
+  - Content is one column. The column is at most 840 pt wide and centred; the screen's background fills the rest. The board is square and never wider than the column.
   - iPhone: portrait only (and upside down), as before. iPad: every orientation.
   - The app has one window. One saved game, one set of settings and one screen brightness are shared, so a second window would fight over them.
   - Text that names the device ("this iPhone") says "this iPad" on an iPad. The camera permission text cannot change by device, so it says "this device".
@@ -313,7 +313,7 @@ The SwiftUI view is `GameView`. From top to bottom:
    - In the middle, the level (Bricolage 21, 800) and the timer (15 pt, ink2). A tap on the timer pauses the game.
    - A glass capsule that holds the moon (opens the Night sheet, Section 11.7) and More.
 2. Board, 8 pt below the row:
-   - Its width is the screen width minus 12 pt (6 pt from each edge). It is smaller only on a screen too short for it. On wider windows it grows until the column is full (Section 0), so at most 708 pt. At 390 pt it is 378 pt wide with 42 pt cells.
+   - Its width is the screen width minus 12 pt (6 pt from each edge). It is smaller only on a screen too short for it, down to 120 pt. Below that, the header, board and hint slot scroll, and the tool bar and keypad stay at the bottom. On wider windows it grows until the column is full (Section 0), so at most 828 pt. At 390 pt it is 378 pt wide with 42 pt cells.
    - Cells sit on surface with 12 pt corners and a 1 pt edge outline. Line separates cells and lineMajor separates boxes. There is no outer frame.
    - Line widths follow Clarity (Section 11.3). Cell states are in Section 7.3.
 3. Hint slot (170 pt, 10 pt below the board):

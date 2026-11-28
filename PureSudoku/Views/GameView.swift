@@ -47,8 +47,10 @@ struct GameView: View {
 
     /// The board's side: screen width − 12, smaller only when the screen is too short for the board, the
     /// hint slot and the bars together (CODESPEC 3.2), so the keypad always stays on screen.
+    static let minBoardSide: CGFloat = 120
+
     static func boardSide(width: CGFloat, height: CGFloat, barsBottom: CGFloat) -> CGFloat {
-        max(120, min(width - 12, height - chromeHeight - barsBottom))
+        max(minBoardSide, min(width - 12, height - chromeHeight - barsBottom))
     }
 
     var body: some View {
@@ -60,37 +62,39 @@ struct GameView: View {
             let barsBottom = controller.settings.showBuildNumber ? max(0, 28 - geometry.safeAreaInsets.bottom)
                 : 28 - geometry.safeAreaInsets.bottom
             let side = Self.boardSide(width: geometry.size.width, height: geometry.size.height, barsBottom: barsBottom)
+            // Too short for the 120 pt board floor: the header, board and hint scroll; the bars stay put.
+            let scrolls = !isDone && geometry.size.height - Self.chromeHeight - barsBottom < Self.minBoardSide
             VStack(spacing: 0) {
                 // The header, board, tools and keypad must fit one screen (CODESPEC 9): the board,
                 // tools and keys keep a fixed size and show the Large Content Viewer instead.
-                header(theme: theme)
-                boardArea(theme: theme, side: side)
-                    .padding(.top, 8)
-                if isDone {
-                    SolvedPanel(theme: theme, greeting: GameViewModel.greeting(), summary: solvedSummary, note: solvedNote,
-                                techniques: techniques, bottomPadding: barsBottom + 6,
-                                onAnother: another, onGoodnight: { isGoodnight = true })
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .transition(.opacity)
-                } else {
-                // The hint card fills this slot; the tools and keypad below keep their place.
-                Group {
-                    if let coach = viewModel.coach, !isDone {
-                        coachCard(coach, theme: theme)
-                    } else if let session = viewModel.hint, !isDone {
-                        hintCard(session, theme: theme)
-                    } else {
-                        hintSlot(theme: theme)
+                if scrolls {
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: 0) {
+                            header(theme: theme)
+                            boardArea(theme: theme, side: side).padding(.top, 8)
+                            hintArea(theme: theme, isDone: isDone)
+                        }
                     }
-                }
-                // At accessibility sizes the slot also takes the free room above the tools.
-                .frame(minHeight: Self.hintSlotHeight, maxHeight: dynamicTypeSize.isAccessibilitySize ? .infinity : Self.hintSlotHeight)
-                .padding(.top, 10)
-                .padding(.horizontal, 16)
-                Spacer(minLength: 8)
-                bars(theme: theme)
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, barsBottom)
+                    bars(theme: theme)
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, barsBottom)
+                } else {
+                    header(theme: theme)
+                    boardArea(theme: theme, side: side)
+                        .padding(.top, 8)
+                    if isDone {
+                        SolvedPanel(theme: theme, greeting: GameViewModel.greeting(), summary: solvedSummary, note: solvedNote,
+                                    techniques: techniques, bottomPadding: barsBottom + 6,
+                                    onAnother: another, onGoodnight: { isGoodnight = true })
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                            .transition(.opacity)
+                    } else {
+                        hintArea(theme: theme, isDone: isDone)
+                        Spacer(minLength: 8)
+                        bars(theme: theme)
+                            .padding(.horizontal, 12)
+                            .padding(.bottom, barsBottom)
+                    }
                 }
             }
             .animation(reduceMotion ? .easeInOut(duration: 0.15) : .easeInOut(duration: 0.6), value: isDone)
@@ -461,6 +465,24 @@ struct GameView: View {
 // MARK: - Tool bar and keypad
 
 extension GameView {
+    /// The hint card's slot. It fills the slot; the tools and keypad below keep their place.
+    @ViewBuilder
+    private func hintArea(theme: PSPalette, isDone: Bool) -> some View {
+        Group {
+            if let coach = viewModel.coach, !isDone {
+                coachCard(coach, theme: theme)
+            } else if let session = viewModel.hint, !isDone {
+                hintCard(session, theme: theme)
+            } else {
+                hintSlot(theme: theme)
+            }
+        }
+        // At accessibility sizes the slot also takes the free room above the tools.
+        .frame(minHeight: Self.hintSlotHeight, maxHeight: dynamicTypeSize.isAccessibilitySize ? .infinity : Self.hintSlotHeight)
+        .padding(.top, 10)
+        .padding(.horizontal, 16)
+    }
+
     /// The tool bar over the keypad, both glass, 8 pt apart (CODESPEC 3.2). In Notes mode the keypad
     /// gains a 1.5 pt accent outline.
     func bars(theme: PSPalette) -> some View {
