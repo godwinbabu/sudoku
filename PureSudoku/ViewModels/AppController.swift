@@ -33,6 +33,9 @@ final class AppController {
     var showsBlackout = false
     /// Wakes Hush or Goodnight. The root calls it for a tap beside the centred column on a wide window.
     @ObservationIgnored var endBlackout: (() -> Void)?
+    /// Set by a confirmation panel: the root dims the palette beside the column to match, and a tap there dismisses.
+    var sideDim = 0.0
+    @ObservationIgnored var dismissSideDim: (() -> Void)?
     /// The first-night welcome → calibrate → result flow (CODESPEC 11.3).
     private(set) var showsFirstNight = false
     /// This game's Drift steps, set by the game screen: the backlight follows the drifted glow.

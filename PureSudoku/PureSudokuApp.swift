@@ -60,10 +60,17 @@ struct RootView: View {
                 Color.black.ignoresSafeArea().contentShape(Rectangle()).onTapGesture { controller.endBlackout?() }
             } else {
                 (controller.showsFirstNight ? Color.black : controller.palette.bg).ignoresSafeArea()
+                    .overlay {
+                        if controller.sideDim > 0 {
+                            Color.black.opacity(controller.sideDim).ignoresSafeArea().contentShape(Rectangle())
+                                .onTapGesture { controller.dismissSideDim?() }
+                        }
+                    }
             }
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsBlackout) // the sides fade with the column
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: controller.showsNightSheet)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: controller.sideDim)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsFirstNight)
         .environment(controller)
         .environment(\.psPalette, controller.palette)

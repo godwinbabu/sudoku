@@ -238,10 +238,13 @@ struct ConfirmPanel: View {
     let onDismiss: () -> Void
     let onConfirm: () -> Void
 
+    @EnvironmentObject private var controller: AppController
+    private var dim: Double { theme.isNight ? 0.92 : 0.18 }
+
     var body: some View {
         ZStack {
             // Near-black at night, so the screen behind does not show around the card.
-            Color.black.opacity(theme.isNight ? 0.92 : 0.18)
+            Color.black.opacity(dim)
                 .ignoresSafeArea()
                 .onTapGesture(perform: onDismiss)
             PopoverCard(theme: theme) {
@@ -261,6 +264,10 @@ struct ConfirmPanel: View {
             .accessibilityAction(.escape, onDismiss)
             .accessibilityIdentifier("confirmDialog")
         }
+        // The column is not the window on iPad: dim the sides too (CODESPEC 0).
+        .onAppear { controller.sideDim = dim; controller.dismissSideDim = onDismiss }
+        .onChangeOf(dim) { controller.sideDim = $0 }
+        .onDisappear { controller.sideDim = 0; controller.dismissSideDim = nil }
     }
 
     private var content: some View {
