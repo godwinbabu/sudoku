@@ -34,6 +34,7 @@
 		000000000000000000000052 /* PersistenceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001D /* PersistenceManager.swift */; };
 		000000000000000000000053 /* AppController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001E /* AppController.swift */; };
 		000000000000000000000054 /* GameViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001F /* GameViewModel.swift */; };
+		0000000000000000000009F2 /* GameViewModel+Hints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000009F1 /* GameViewModel+Hints.swift */; };
 		0000000000000000000000C5 /* HintSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000C4 /* HintSession.swift */; };
 		000000000000000000000151 /* CoachSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000150 /* CoachSession.swift */; };
 		0000000000000000000000E1 /* Lesson.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000E0 /* Lesson.swift */; };
@@ -79,7 +80,6 @@
 		00000000000000000000006B /* Mocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000036 /* Mocks.swift */; };
 		00000000000000000000006D /* PureSudokuUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000038 /* PureSudokuUITests.swift */; };
 		000000000000000000000173 /* PureSudokuUITests+DynamicType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000172 /* PureSudokuUITests+DynamicType.swift */; };
-		0000000000000000000000AF /* SheetTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000AE /* SheetTheme.swift */; };
 		000000000000000000000171 /* PSFont.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000170 /* PSFont.swift */; };
 		0000000000000000000000D5 /* SystemAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000D4 /* SystemAppearance.swift */; };
 		0000000000000000000000CF /* ScreenBrightnessController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000CE /* ScreenBrightnessController.swift */; };
@@ -159,6 +159,7 @@
 		00000000000000000000001D /* PersistenceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceManager.swift; sourceTree = "<group>"; };
 		00000000000000000000001E /* AppController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppController.swift; sourceTree = "<group>"; };
 		00000000000000000000001F /* GameViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewModel.swift; sourceTree = "<group>"; };
+		0000000000000000000009F1 /* GameViewModel+Hints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameViewModel+Hints.swift"; sourceTree = "<group>"; };
 		0000000000000000000000C4 /* HintSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HintSession.swift; sourceTree = "<group>"; };
 		000000000000000000000150 /* CoachSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachSession.swift; sourceTree = "<group>"; };
 		0000000000000000000000E0 /* Lesson.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lesson.swift; sourceTree = "<group>"; };
@@ -208,7 +209,6 @@
 		00000000000000000000003A /* PureSudokuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PureSudokuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00000000000000000000003B /* PureSudokuUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PureSudokuUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000170 /* PSFont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSFont.swift; sourceTree = "<group>"; };
-		0000000000000000000000AE /* SheetTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetTheme.swift; sourceTree = "<group>"; };
 		0000000000000000000000D4 /* SystemAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemAppearance.swift; sourceTree = "<group>"; };
 		0000000000000000000000CE /* ScreenBrightnessController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenBrightnessController.swift; sourceTree = "<group>"; };
 		0000000000000000000000CC /* NightPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightPalette.swift; sourceTree = "<group>"; };
@@ -346,6 +346,7 @@
 			children = (
 				00000000000000000000001E /* AppController.swift */,
 				00000000000000000000001F /* GameViewModel.swift */,
+				0000000000000000000009F1 /* GameViewModel+Hints.swift */,
 				0000000000000000000000C4 /* HintSession.swift */,
 				000000000000000000000150 /* CoachSession.swift */,
 				0000000000000000000000E0 /* Lesson.swift */,
@@ -479,7 +480,6 @@
 		000000000000000000000086 /* Theme */ = {
 			isa = PBXGroup;
 			children = (
-				0000000000000000000000AE /* SheetTheme.swift */,
 				000000000000000000000170 /* PSFont.swift */,
 				0000000000000000000000D4 /* SystemAppearance.swift */,
 				0000000000000000000000CE /* ScreenBrightnessController.swift */,
@@ -693,6 +693,7 @@
 				00000000000000000000009A /* ImportedImageStore.swift in Sources */,
 				000000000000000000000053 /* AppController.swift in Sources */,
 				000000000000000000000054 /* GameViewModel.swift in Sources */,
+				0000000000000000000009F2 /* GameViewModel+Hints.swift in Sources */,
 				0000000000000000000000C5 /* HintSession.swift in Sources */,
 				000000000000000000000151 /* CoachSession.swift in Sources */,
 				0000000000000000000000E1 /* Lesson.swift in Sources */,
@@ -714,7 +715,6 @@
 				0000000000000000000000E7 /* GameChrome.swift in Sources */,
 				00000000000000000000009C /* ImportPuzzleView.swift in Sources */,
 				00000000000000000000009D /* ImagePicker.swift in Sources */,
-				0000000000000000000000AF /* SheetTheme.swift in Sources */,
 				000000000000000000000171 /* PSFont.swift in Sources */,
 				0000000000000000000000D5 /* SystemAppearance.swift in Sources */,
 				0000000000000000000000CF /* ScreenBrightnessController.swift in Sources */,

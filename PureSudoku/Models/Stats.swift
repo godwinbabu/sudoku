@@ -30,7 +30,11 @@ struct Stats: Codable, Equatable {
         return calendar.date(byAdding: .day, value: -1, to: day) ?? day
     }
 
-    init(streakDays: Int = 0, lastCompletionDate: Date? = nil, bestTimes: [Difficulty: Int] = [:], puzzlesSolved: [Difficulty: Int] = [:], importedPuzzlesSolved: Int = 0, totalPuzzlesSolved: Int = 0, totalTimeSeconds: Int = 0) {
+    init(
+        streakDays: Int = 0, lastCompletionDate: Date? = nil, bestTimes: [Difficulty: Int] = [:],
+        puzzlesSolved: [Difficulty: Int] = [:], importedPuzzlesSolved: Int = 0, totalPuzzlesSolved: Int = 0,
+        totalTimeSeconds: Int = 0
+    ) {
         self.streakDays = streakDays
         self.lastCompletionDate = lastCompletionDate
         self.bestTimes = bestTimes

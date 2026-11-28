@@ -204,17 +204,6 @@ private struct Frame {
     var board: GeneratorBoard
 }
 
-private func axisFor(pos: Int, axis: Int) -> Int {
-    switch axis {
-    case 0:
-        return pos / 9
-    case 1:
-        return pos % 9
-    default:
-        return (pos / 27) * 3 + (pos / 3) % 3
-    }
-}
-
 private func axisMissing(_ board: GeneratorBoard, x: Int, axis: Int) -> Int {
     var bits = 0
     for y in 0..<9 {

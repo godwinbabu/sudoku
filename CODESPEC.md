@@ -1138,7 +1138,7 @@ Source is in `PureSudoku/`. Tests are in `Tests/`. The Xcode project uses classi
   - Detectors by family: `SinglesAndIntersections`, `SubsetDetector`, `FishAndWings`, `AdvancedDetectors` (single-digit patterns, more wings, coloring, uniqueness), `Chains` (XY-Chain).
 - `Theme/`:
   - `NightPalette` (`Appearance`, `Look`, `Clarity`, `PSType`, `PSPalette`, `Blackbody`, `NightPreset`).
-  - `PSFont`, `SheetTheme`, `SystemAppearance`, `ScreenBrightnessController`, `DriftController`.
+  - `PSFont`, `SystemAppearance`, `ScreenBrightnessController`, `DriftController`.
   - `AfterDarkScheduler` (`Coordinate`, `SunTimes`, `SolarCalculator`, `AfterDarkScheduler`).
 - `ViewModels/`: `AppController`, `GameViewModel`, `HintSession`, `CoachSession`, `ImportPuzzleViewModel`, `Lesson` (`Lesson`, `LearnTier`, `LessonScript`: the four written lessons), `MainMenuViewModel`, `SettingsViewModel`, `StatsViewModel` (the Journal's numbers).
 - `Views/`:

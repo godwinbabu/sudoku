@@ -6,7 +6,7 @@ enum GenerationMode {
 }
 
 /// Immutable after init, so it is safe to use from a background task.
-final class SudokuPuzzleRepository: @unchecked Sendable {
+struct SudokuPuzzleRepository {
     private let generator: SudokuGeneratorService
     private let validator: SudokuValidator
     private let maxValidationRetries = 3

@@ -2,7 +2,7 @@ import Foundation
 import OSLog
 import UIKit
 
-final class ImportedImageStore {
+final class ImportedImageStore: @unchecked Sendable { // all stored values are fixed at init
     private let fileManager: FileManager
     private let baseURL: URL
     private let maxImages: Int

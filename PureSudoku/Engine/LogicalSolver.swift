@@ -61,7 +61,7 @@ struct LogicalSolver {
     /// How often each technique solves `puzzle` from its givens, by display name, most used first
     /// (the Solved summary). It replays the hint engine, so call it off the main thread (CODESPEC 9).
     static func techniquesNeeded(for puzzle: SudokuPuzzle) -> [(name: String, count: Int)] {
-        let start = puzzle.initialGrid.map { Int(String($0)) ?? 0 }
+        let start = puzzle.initialGrid.sudokuDigits
         guard start.count == 81 else { return [] }
         let solver = LogicalSolver(allowsUniqueness: puzzle.isUnique)
         var board = SolverBoard(values: start)

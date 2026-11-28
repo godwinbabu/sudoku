@@ -63,7 +63,7 @@ struct SolverBoard: Equatable {
 
     /// From an 81-character grid ("0" or "." for empty). Returns nil for a malformed grid.
     init?(grid: String) {
-        let values = grid.map { Int(String($0)) ?? 0 }
+        let values = grid.sudokuDigits
         guard values.count == 81, values.allSatisfy({ (0...9).contains($0) }) else { return nil }
         self.init(values: values)
     }

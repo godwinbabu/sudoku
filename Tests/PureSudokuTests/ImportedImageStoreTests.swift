@@ -58,12 +58,60 @@ final class ImportImageLifecycleTests: XCTestCase {
         FileManager.default.fileExists(atPath: dir.appendingPathComponent("ImportedImages/\(id).jpg").path)
     }
 
+    /// Two saves that overlap must each protect the other's photo from eviction.
+    func testOverlappingSavesKeepEachOthersPhoto() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let store = ImportedImageStore(directory: dir.appendingPathComponent("ImportedImages", isDirectory: true), maxImages: 2)
+        let controller = AppController(persistence: PersistenceManager(directory: dir), timeProvider: MockTimeProvider(), imageStore: store)
+        let heldSaved = await controller.saveImportedImage(image())
+        let held = try XCTUnwrap(heldSaved)
+        let (imageA, imageB) = (image(), image())
+        async let first = controller.saveImportedImage(imageA)
+        async let second = controller.saveImportedImage(imageB)
+        let (a, b) = await (first, second)
+        let ids = try [XCTUnwrap(a), XCTUnwrap(b), held]
+        for id in ids { XCTAssertTrue(imageExists(id, in: dir), "photo \(id) must survive") }
+    }
+
+    /// A cleanup that runs while a photo is saved (written, id not yet pending) must not delete it.
+    func testCleanupDuringASaveKeepsThePhoto() async throws {
+        let (controller, dir) = makeTestController()
+        let firstSaved = await controller.saveImportedImage(image())
+        let made = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: firstSaved)
+        let game = try XCTUnwrap(made) // owns a photo, so deleting it changes the ids in use and runs the cleanup
+        let photo = image()
+        let save = Task { await controller.saveImportedImage(photo) }
+        await Task.yield()
+        controller.deleteImportedGame(id: game.id) // saves the list and runs the orphan cleanup
+        let saved = await save.value
+        let id = try XCTUnwrap(saved)
+        XCTAssertTrue(imageExists(id, in: dir))
+    }
+
+    /// A cleanup skipped while a photo saves runs when the save ends, so a deleted import's photo goes.
+    func testSkippedCleanupRunsAfterTheSave() async throws {
+        let (controller, dir) = makeTestController()
+        let firstSaved = await controller.saveImportedImage(image())
+        let first = try XCTUnwrap(firstSaved)
+        let made = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: first)
+        let game = try XCTUnwrap(made)
+        let photo = image()
+        let save = Task { await controller.saveImportedImage(photo) }
+        await Task.yield()
+        controller.deleteImportedGame(id: game.id)
+        let saved = await save.value
+        XCTAssertNotNil(saved)
+        XCTAssertFalse(imageExists(first, in: dir), "the deleted import's photo is cleaned up")
+    }
+
     func testEveryImportKeepsItsImage() async throws {
         let (controller, dir) = makeTestController()
-        let first = try XCTUnwrap(controller.saveImportedImage(image()))
+        let firstSaved = await controller.saveImportedImage(image())
+        let first = try XCTUnwrap(firstSaved)
         let made = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: first)
         XCTAssertNotNil(made)
-        let second = try XCTUnwrap(controller.saveImportedImage(image()))
+        let secondSaved = await controller.saveImportedImage(image())
+        let second = try XCTUnwrap(secondSaved)
         XCTAssertTrue(imageExists(second, in: dir), "pending image must survive cleanup")
         let madeSecond = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: second)
         XCTAssertNotNil(madeSecond)
@@ -73,7 +121,8 @@ final class ImportImageLifecycleTests: XCTestCase {
 
     func testDeletingImportedGameRemovesItsImage() async throws {
         let (controller, dir) = makeTestController()
-        let id = try XCTUnwrap(controller.saveImportedImage(image()))
+        let idSaved = await controller.saveImportedImage(image())
+        let id = try XCTUnwrap(idSaved)
         let gameMade = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: id)
         let game = try XCTUnwrap(gameMade)
         XCTAssertEqual(controller.savedImports.map(\.id), [game.id])
@@ -82,10 +131,11 @@ final class ImportImageLifecycleTests: XCTestCase {
         XCTAssertFalse(imageExists(id, in: dir))
     }
 
-    func testDiscardedImportScreenDeletesItsImage() throws {
+    func testDiscardedImportScreenDeletesItsImage() async throws {
         let (controller, dir) = makeTestController()
         let viewModel = ImportPuzzleViewModel(controller: controller)
         viewModel.updateImage(image())
+        for _ in 0..<500 where viewModel.imageID == nil { try await Task.sleep(nanoseconds: 10_000_000) } // saved off the main thread
         let id = try XCTUnwrap(viewModel.imageID)
         XCTAssertTrue(imageExists(id, in: dir))
         viewModel.discardIfUnused()
@@ -100,7 +150,8 @@ final class ImportImageLifecycleTests: XCTestCase {
         let oldID = try XCTUnwrap(store.save(image: image()))
         try Data("not json".utf8).write(to: dir.appendingPathComponent("imported_games.json"))
         let controller = AppController(persistence: PersistenceManager(directory: dir), timeProvider: MockTimeProvider(), imageStore: store)
-        let newID = try XCTUnwrap(controller.saveImportedImage(image()))
+        let newIDSaved = await controller.saveImportedImage(image())
+        let newID = try XCTUnwrap(newIDSaved)
         let made = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: newID)
         XCTAssertNotNil(made)
         XCTAssertTrue(imageExists(oldID, in: dir), "photo of the backed-up list must survive")
