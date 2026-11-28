@@ -72,4 +72,18 @@ final class ImportedGamePersistenceTests: XCTestCase {
         let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
         XCTAssertTrue(files.contains { $0.hasPrefix("imported_games.corrupt-") }, "the damaged file is set aside")
     }
+
+    /// A grid typed with dots is stored with zeros, so the next launch still loads it.
+    @MainActor
+    func testDottedImportGridSurvivesARelaunch() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let manager = PersistenceManager(directory: directory)
+        let store = ImportedImageStore(directory: directory.appendingPathComponent("ImportedImages"))
+        let controller = AppController(persistence: manager, timeProvider: MockTimeProvider(), imageStore: store)
+        let dotted = TestData.puzzle.initialGrid.replacingOccurrences(of: "0", with: ".")
+        let made = await controller.createImportedGame(initialGrid: dotted)
+        XCTAssertNotNil(made)
+        let relaunched = AppController(persistence: manager, timeProvider: MockTimeProvider(), imageStore: store)
+        XCTAssertEqual(relaunched.importedGames.count, 1)
+    }
 }

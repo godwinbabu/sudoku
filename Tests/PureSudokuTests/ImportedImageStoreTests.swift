@@ -73,6 +73,20 @@ final class ImportImageLifecycleTests: XCTestCase {
         for id in ids { XCTAssertTrue(imageExists(id, in: dir), "photo \(id) must survive") }
     }
 
+    /// A cleanup that runs while a photo is saved (written, id not yet pending) must not delete it.
+    func testCleanupDuringASaveKeepsThePhoto() async throws {
+        let (controller, dir) = makeTestController()
+        let made = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid)
+        let game = try XCTUnwrap(made)
+        let photo = image()
+        let save = Task { await controller.saveImportedImage(photo) }
+        await Task.yield()
+        controller.deleteImportedGame(id: game.id) // saves the list and runs the orphan cleanup
+        let saved = await save.value
+        let id = try XCTUnwrap(saved)
+        XCTAssertTrue(imageExists(id, in: dir))
+    }
+
     func testEveryImportKeepsItsImage() async throws {
         let (controller, dir) = makeTestController()
         let firstSaved = await controller.saveImportedImage(image())

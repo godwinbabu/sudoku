@@ -54,6 +54,7 @@ final class AppController: ObservableObject {
     /// Images saved for an import screen that has not created its game yet; never treated as orphans.
     private var pendingImageIDs: Set<String> = []
     private var lastImageSave: Task<String?, Never>?
+    private var imageSavesInFlight = 0 // a photo is on disk before its id is pending, so cleanup waits
     /// True when imported_games.json could not be loaded. Its photos may still belong to the backup
     /// copy, so orphan cleanup is skipped for this session.
     private var importedGamesLoadFailed = false
@@ -385,6 +386,7 @@ final class AppController: ObservableObject {
     nonisolated private static func makeImportedPuzzle(
         initialGrid: String, imageID: String?, date: Date, service: SudokuGeneratorService
     ) -> SudokuPuzzle? {
+        let initialGrid = initialGrid.replacingOccurrences(of: ".", with: "0") // stored grids are digits only
         guard initialGrid.count == 81, let solution = service.solve(initialGrid: initialGrid) else { return nil }
         let values = initialGrid.sudokuDigits
         // Level from the techniques needed; an import the solver can't finish is Master (CODESPEC 2.2).
@@ -513,6 +515,8 @@ final class AppController: ObservableObject {
         let inUse = importedGamesLoadFailed ? nil
             : Set(importedGames.compactMap { $0.gameState.puzzle.importImageID }).union(pendingImageIDs)
         guard settings.keepImportImages else { return nil }
+        imageSavesInFlight += 1
+        defer { imageSavesInFlight -= 1 }
         let store = imageStore
         guard let id = await Task.detached(priority: .userInitiated, operation: { store.save(image: image, inUse: inUse) }).value else { return nil }
         pendingImageIDs.insert(id)
@@ -541,7 +545,7 @@ final class AppController: ObservableObject {
 
     /// Scans the image folder only when the set of images in use changed, not on every autosave.
     private func cleanupImportImages() {
-        guard !importedGamesLoadFailed else { return }
+        guard !importedGamesLoadFailed, imageSavesInFlight == 0 else { return }
         let ids = Set(importedGames.compactMap { $0.gameState.puzzle.importImageID }).union(pendingImageIDs)
         guard ids != cleanedImageIDs else { return }
         imageStore.removeOrphans(keeping: ids)
