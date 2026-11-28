@@ -75,7 +75,7 @@ struct RootView: View {
             updateDisplay()
         }
         .onChange(of: controller.settings) { updateDisplay() }
-        // Night after dark can flip on any redraw (e.g. an autosave); before adoption the system style can change too.
+        // Night after dark flips when the scheduler fires (refreshLook); before adoption the system style can change too.
         // The look, not isNight: Day ↔ Dark keeps isNight false but changes the UIKit colours.
         .onChange(of: controller.look) { updateDisplay() }
         .onChange(of: controller.driftSteps) { updateDisplay() }

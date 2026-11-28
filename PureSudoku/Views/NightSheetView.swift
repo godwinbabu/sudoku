@@ -224,6 +224,7 @@ private struct AfterDarkHours: View {
     var viewModel: SettingsViewModel
 
     var body: some View {
+        let _ = controller.look // the scheduler is not observable: its location and permission changes arrive through refreshLook()
         let scheduler = controller.afterDark
         let tonight = settings.useLocationForAfterDark ? scheduler.tonight() : nil
         VStack(alignment: .leading, spacing: 8) {

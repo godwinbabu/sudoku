@@ -351,6 +351,7 @@ struct SudokuImageDetector {
         request.recognitionLevel = level
         request.usesLanguageCorrection = false
         request.automaticallyDetectsLanguage = false
+        request.recognitionLanguages = [Locale.Language(identifier: "en-US")] // the old request's default
         request.minimumTextHeightFraction = 0.2
         let observations = try await ImageRequestHandler(cgImage).perform(request)
         let sorted = observations.sorted { $0.confidence > $1.confidence }
