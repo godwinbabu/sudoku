@@ -325,8 +325,16 @@ struct BlackoutView: View {
 }
 
 /// Pops the main navigation stack back to the menu (Goodnight from a practice game, CODESPEC 3.2).
+private struct PopToRootKey: EnvironmentKey {
+    /// A no-op that is never mutated, so sharing it across actors is safe.
+    nonisolated(unsafe) static let defaultValue: () -> Void = {}
+}
+
 extension EnvironmentValues {
-    @Entry var popToRoot: () -> Void = {}
+    var popToRoot: () -> Void {
+        get { self[PopToRootKey.self] }
+        set { self[PopToRootKey.self] = newValue }
+    }
 }
 
 /// Calls `action` on a two-finger tap anywhere in the window, without taking touches from the
