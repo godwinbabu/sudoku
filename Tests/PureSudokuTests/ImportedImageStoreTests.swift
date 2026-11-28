@@ -58,6 +58,21 @@ final class ImportImageLifecycleTests: XCTestCase {
         FileManager.default.fileExists(atPath: dir.appendingPathComponent("ImportedImages/\(id).jpg").path)
     }
 
+    /// Two saves that overlap must each protect the other's photo from eviction.
+    func testOverlappingSavesKeepEachOthersPhoto() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let store = ImportedImageStore(directory: dir.appendingPathComponent("ImportedImages", isDirectory: true), maxImages: 2)
+        let controller = AppController(persistence: PersistenceManager(directory: dir), timeProvider: MockTimeProvider(), imageStore: store)
+        let heldSaved = await controller.saveImportedImage(image())
+        let held = try XCTUnwrap(heldSaved)
+        let (imageA, imageB) = (image(), image())
+        async let first = controller.saveImportedImage(imageA)
+        async let second = controller.saveImportedImage(imageB)
+        let (a, b) = await (first, second)
+        let ids = try [XCTUnwrap(a), XCTUnwrap(b), held]
+        for id in ids { XCTAssertTrue(imageExists(id, in: dir), "photo \(id) must survive") }
+    }
+
     func testEveryImportKeepsItsImage() async throws {
         let (controller, dir) = makeTestController()
         let firstSaved = await controller.saveImportedImage(image())

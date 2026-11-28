@@ -354,6 +354,19 @@ final class HintLadderTests: XCTestCase {
         XCTAssertEqual(viewModel.state.elapsedSeconds, 77)
     }
 
+    /// Selecting a cell while the check runs ends the hint request: no card may open afterwards.
+    func testSelectingDuringTheImportedCheckDropsTheHint() async throws {
+        let givens = String(TestData.puzzle.solutionGrid.prefix(9)) + String(repeating: "0", count: 72)
+        let stored = try XCTUnwrap(SudokuGeneratorService().solve(initialGrid: givens))
+        let puzzle = SudokuPuzzle(id: "import", difficulty: .hard, initialGrid: givens, solutionGrid: stored, source: .imported)
+        let viewModel = makeViewModel(state: GameState.newGame(for: puzzle))
+        viewModel.requestHint()
+        viewModel.select(cell: try XCTUnwrap(viewModel.state.cells.first { !$0.given }))
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertNil(viewModel.hint)
+        XCTAssertNotNil(viewModel.selectedCellID)
+    }
+
     func testEditingTheBoardClosesTheHint() {
         let viewModel = makeViewModel()
         viewModel.requestHint()

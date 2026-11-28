@@ -53,6 +53,7 @@ final class AppController: ObservableObject {
     private let imageStore: ImportedImageStore
     /// Images saved for an import screen that has not created its game yet; never treated as orphans.
     private var pendingImageIDs: Set<String> = []
+    private var lastImageSave: Task<String?, Never>?
     /// True when imported_games.json could not be loaded. Its photos may still belong to the backup
     /// copy, so orphan cleanup is skipped for this session.
     private var importedGamesLoadFailed = false
@@ -496,7 +497,18 @@ final class AppController: ObservableObject {
     }
 
     /// The resize and JPEG write run off the main thread.
+    /// Saves run one at a time, so each one sees the photos the one before it just added.
     func saveImportedImage(_ image: UIImage) async -> String? {
+        let previous = lastImageSave
+        let task = Task { () -> String? in
+            _ = await previous?.value
+            return await writeImportedImage(image)
+        }
+        lastImageSave = task
+        return await task.value
+    }
+
+    private func writeImportedImage(_ image: UIImage) async -> String? {
         // A list that failed to load may still reference any photo, so evict nothing (like cleanupImportImages).
         let inUse = importedGamesLoadFailed ? nil
             : Set(importedGames.compactMap { $0.gameState.puzzle.importImageID }).union(pendingImageIDs)

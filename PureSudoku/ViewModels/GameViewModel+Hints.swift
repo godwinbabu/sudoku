@@ -210,6 +210,7 @@ extension GameViewModel {
     /// Closes the open hint or coach and records it in the hint log. A coach counts as a hint only
     /// once its move was shown.
     func endHint(applied: Bool = false) {
+        hintRequestToken += 1 // a check still running for an earlier tap must not open a card now
         checkMessage = nil // any move, selection or hint ends the Check message
         if let coach {
             self.coach = nil
