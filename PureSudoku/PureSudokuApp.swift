@@ -62,6 +62,7 @@ struct RootView: View {
                 (controller.showsFirstNight ? Color.black : controller.palette.bg).ignoresSafeArea()
             }
         }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsBlackout) // the sides fade with the column
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: controller.showsNightSheet)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsFirstNight)
         .environmentObject(controller)

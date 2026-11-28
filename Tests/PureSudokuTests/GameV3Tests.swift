@@ -61,6 +61,9 @@ extension GameV3Tests {
     func testBoardFloorsAtMinimumOnShortWindows() {
         // A 420 pt tall Stage Manager window: the board stops at its floor and GameView scrolls the rest.
         XCTAssertEqual(GameView.boardSide(width: 600, height: 420, barsBottom: 0), GameView.minBoardSide)
+        XCTAssertTrue(GameView.scrolls(height: 420, barsBottom: 0))
+        XCTAssertFalse(GameView.scrolls(height: 756, barsBottom: -6), "an iPhone never scrolls")
+        XCTAssertFalse(GameView.scrolls(height: 484, barsBottom: 0), "exactly the floor fits")
     }
 
     func testDeviceWording() {

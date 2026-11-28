@@ -49,6 +49,11 @@ struct GameView: View {
     /// hint slot and the bars together (CODESPEC 3.2), so the keypad always stays on screen.
     static let minBoardSide: CGFloat = 120
 
+    /// True when the window is too short for the board at its floor, so the top part scrolls.
+    static func scrolls(height: CGFloat, barsBottom: CGFloat) -> Bool {
+        height - chromeHeight - barsBottom < minBoardSide
+    }
+
     static func boardSide(width: CGFloat, height: CGFloat, barsBottom: CGFloat) -> CGFloat {
         max(minBoardSide, min(width - 12, height - chromeHeight - barsBottom))
     }
@@ -63,7 +68,7 @@ struct GameView: View {
                 : 28 - geometry.safeAreaInsets.bottom
             let side = Self.boardSide(width: geometry.size.width, height: geometry.size.height, barsBottom: barsBottom)
             // Too short for the 120 pt board floor: the header, board and hint scroll; the bars stay put.
-            let scrolls = !isDone && geometry.size.height - Self.chromeHeight - barsBottom < Self.minBoardSide
+            let scrolls = !isDone && Self.scrolls(height: geometry.size.height, barsBottom: barsBottom)
             VStack(spacing: 0) {
                 // The header, board, tools and keypad must fit one screen (CODESPEC 9): the board,
                 // tools and keys keep a fixed size and show the Large Content Viewer instead.
