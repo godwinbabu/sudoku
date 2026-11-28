@@ -208,7 +208,7 @@ struct HomeView: View {
     @ViewBuilder
     private var confirmation: some View {
         if let imported = deleting {
-            ConfirmPanel(theme: theme, title: "Delete this import?", message: "Its progress and photo are removed from this iPhone.",
+            ConfirmPanel(theme: theme, title: "Delete this import?", message: "Its progress and photo are removed from this \(ScreenLayout.deviceName).",
                          cancel: "Cancel", confirm: "Delete", onCancel: { deleting = nil }, onDismiss: { deleting = nil }, onConfirm: {
                 controller.deleteImportedGame(id: imported.id)
                 deleting = nil

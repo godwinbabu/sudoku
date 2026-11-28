@@ -53,6 +53,9 @@ struct RootView: View {
                 .allowsHitTesting(false)
             }
         }
+        // One column on wide windows (iPad); the palette fills the rest (CODESPEC 0).
+        .psColumn()
+        .background(controller.palette.bg.ignoresSafeArea())
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: controller.showsNightSheet)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsFirstNight)
         .environmentObject(controller)

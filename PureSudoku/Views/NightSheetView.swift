@@ -254,7 +254,10 @@ private struct AfterDarkHours: View {
     }
 
     private func note(hasSun: Bool, denied: Bool) -> String {
-        if hasSun { return "Worked out on this iPhone from your rough location and the date. Nothing leaves the phone." }
+        if hasSun {
+            return "Worked out on this \(ScreenLayout.deviceName) from your rough location and the date. "
+                + "Nothing leaves \(ScreenLayout.deviceNoun)."
+        }
         if settings.useLocationForAfterDark && denied {
             return "Location is off for Sudoku Masters in iOS Settings, so fixed hours are used."
         }

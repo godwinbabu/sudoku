@@ -180,7 +180,7 @@ final class AppControllerTests: XCTestCase {
         let first = launch()
         XCTAssertEqual(first.resetData, ["stats", "learning progress"])
         XCTAssertEqual(first.resetNotice, "Some saved data couldn’t be read, so your stats and learning progress started over. "
-                       + "The old data was kept on this iPhone.")
+                       + "The old data was kept on this \(ScreenLayout.deviceName).")
         XCTAssertEqual(launch().resetData, ["stats", "learning progress"], "kept until dismissed")
 
         launch().dismissResetNotice()

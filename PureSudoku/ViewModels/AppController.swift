@@ -711,7 +711,7 @@ extension AppController {
     var resetNotice: String? {
         guard !resetData.isEmpty else { return nil }
         return "Some saved data couldn’t be read, so your \(resetData.formatted(.list(type: .and))) started over. "
-            + "The old data was kept on this iPhone."
+            + "The old data was kept on this \(ScreenLayout.deviceName)."
     }
 
     /// Saves every set-aside copy on disk as acknowledged. If that save fails, the notice shows

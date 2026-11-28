@@ -78,8 +78,10 @@
 		00000000000000000000006A /* PersistenceManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000035 /* PersistenceManagerTests.swift */; };
 		00000000000000000000006B /* Mocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000036 /* Mocks.swift */; };
 		00000000000000000000006D /* PureSudokuUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000038 /* PureSudokuUITests.swift */; };
+		0000000000000000000009F3 /* PureSudokuUITests+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000009F2 /* PureSudokuUITests+Layout.swift */; };
 		000000000000000000000173 /* PureSudokuUITests+DynamicType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000172 /* PureSudokuUITests+DynamicType.swift */; };
 		0000000000000000000000AF /* SheetTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000AE /* SheetTheme.swift */; };
+		0000000000000000000009F1 /* ScreenLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000009F0 /* ScreenLayout.swift */; };
 		000000000000000000000171 /* PSFont.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000170 /* PSFont.swift */; };
 		0000000000000000000000D5 /* SystemAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000D4 /* SystemAppearance.swift */; };
 		0000000000000000000000CF /* ScreenBrightnessController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000CE /* ScreenBrightnessController.swift */; };
@@ -202,12 +204,14 @@
 		000000000000000000000035 /* PersistenceManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceManagerTests.swift; sourceTree = "<group>"; };
 		000000000000000000000036 /* Mocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mocks.swift; sourceTree = "<group>"; };
 		000000000000000000000037 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		0000000000000000000009F2 /* PureSudokuUITests+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PureSudokuUITests+Layout.swift"; sourceTree = "<group>"; };
 		000000000000000000000172 /* PureSudokuUITests+DynamicType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PureSudokuUITests+DynamicType.swift"; sourceTree = "<group>"; };
 		000000000000000000000038 /* PureSudokuUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PureSudokuUITests.swift; sourceTree = "<group>"; };
 		000000000000000000000039 /* PureSudoku.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PureSudoku.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		00000000000000000000003A /* PureSudokuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PureSudokuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00000000000000000000003B /* PureSudokuUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PureSudokuUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000170 /* PSFont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PSFont.swift; sourceTree = "<group>"; };
+		0000000000000000000009F0 /* ScreenLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenLayout.swift; sourceTree = "<group>"; };
 		0000000000000000000000AE /* SheetTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetTheme.swift; sourceTree = "<group>"; };
 		0000000000000000000000D4 /* SystemAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemAppearance.swift; sourceTree = "<group>"; };
 		0000000000000000000000CE /* ScreenBrightnessController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenBrightnessController.swift; sourceTree = "<group>"; };
@@ -455,6 +459,7 @@
 				000000000000000000000037 /* Info.plist */,
 				000000000000000000000038 /* PureSudokuUITests.swift */,
 				000000000000000000000172 /* PureSudokuUITests+DynamicType.swift */,
+				0000000000000000000009F2 /* PureSudokuUITests+Layout.swift */,
 			);
 			path = PureSudokuUITests;
 			sourceTree = "<group>";
@@ -480,6 +485,7 @@
 			isa = PBXGroup;
 			children = (
 				0000000000000000000000AE /* SheetTheme.swift */,
+				0000000000000000000009F0 /* ScreenLayout.swift */,
 				000000000000000000000170 /* PSFont.swift */,
 				0000000000000000000000D4 /* SystemAppearance.swift */,
 				0000000000000000000000CE /* ScreenBrightnessController.swift */,
@@ -715,6 +721,7 @@
 				00000000000000000000009C /* ImportPuzzleView.swift in Sources */,
 				00000000000000000000009D /* ImagePicker.swift in Sources */,
 				0000000000000000000000AF /* SheetTheme.swift in Sources */,
+				0000000000000000000009F1 /* ScreenLayout.swift in Sources */,
 				000000000000000000000171 /* PSFont.swift in Sources */,
 				0000000000000000000000D5 /* SystemAppearance.swift in Sources */,
 				0000000000000000000000CF /* ScreenBrightnessController.swift in Sources */,
@@ -765,6 +772,7 @@
 			files = (
 				00000000000000000000006D /* PureSudokuUITests.swift in Sources */,
 				000000000000000000000173 /* PureSudokuUITests+DynamicType.swift in Sources */,
+				0000000000000000000009F3 /* PureSudokuUITests+Layout.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -823,7 +831,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -864,7 +872,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -894,7 +902,7 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Debug;
@@ -925,7 +933,7 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;

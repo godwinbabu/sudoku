@@ -92,7 +92,7 @@ struct ImportPuzzleView: View {
                         .psFont(32, weight: .medium, design: .serif)
                         .foregroundStyle(theme.ink)
                         .accessibilityAddTraits(.isHeader)
-                    Text("From a newspaper, a book or a screenshot. The photo is read on this iPhone and never uploaded.")
+                    Text("From a newspaper, a book or a screenshot. The photo is read on this \(ScreenLayout.deviceName) and never uploaded.")
                         .psFont(15).lineSpacing(3).foregroundStyle(theme.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }

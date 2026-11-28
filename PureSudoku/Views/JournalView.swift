@@ -20,7 +20,7 @@ struct JournalView: View {
         let settings = settingsModel.settings
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
-                ScreenHead(title: "Journal", line: "Nothing here leaves this iPhone")
+                ScreenHead(title: "Journal", line: "Nothing here leaves this \(ScreenLayout.deviceName)")
                 Group {
                     streak
                     groupLabel("Solved")
@@ -39,7 +39,8 @@ struct JournalView: View {
         .overlay {
             if confirmsClear {
                 ConfirmPanel(theme: theme, title: "Clear all import photos?",
-                             message: "Your imported puzzles stay; only their photos are removed from this iPhone.",
+                             message: "Your imported puzzles stay; only their photos are removed from "
+                                 + "this \(ScreenLayout.deviceName).",
                              cancel: "Cancel", confirm: "Clear", onCancel: { confirmsClear = false }, onDismiss: { confirmsClear = false }, onConfirm: {
                     settingsModel.clearImportedImages()
                     confirmsClear = false
@@ -232,7 +233,7 @@ struct JournalView: View {
                 PSToggle(theme: theme, isOn: settings.hapticsEnabled, label: "Vibration", onChange: settingsModel.setHaptics)
                     .accessibilityIdentifier("journal_haptics")
             }
-            row("Keep import photos", sub: "Saved on this iPhone with the puzzle.") {
+            row("Keep import photos", sub: "Saved on this \(ScreenLayout.deviceName) with the puzzle.") {
                 PSToggle(theme: theme, isOn: settings.keepImportImages, label: "Keep import photos",
                          onChange: settingsModel.setKeepImportImages)
                     .accessibilityIdentifier("journal_keepImages")
@@ -253,7 +254,7 @@ struct JournalView: View {
     /// The privacy promise, the font licences and the version.
     private var about: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Everything stays on this iPhone. No account, no network, no analytics. "
+            Text("Everything stays on this \(ScreenLayout.deviceName). No account, no network, no analytics. "
                  + "Silent by design — no sounds or vibration unless you turn them on.")
                 .psFont(15)
                 .foregroundStyle(theme.ink2)
