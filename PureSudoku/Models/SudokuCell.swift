@@ -43,8 +43,14 @@ struct SudokuCell: Identifiable, Codable, Equatable {
         id = try c.decode(UUID.self, forKey: .id)
         row = try c.decode(Int.self, forKey: .row)
         col = try c.decode(Int.self, forKey: .col)
+        guard (0...8).contains(row), (0...8).contains(col) else {
+            throw DecodingError.dataCorruptedError(forKey: .row, in: c, debugDescription: "Cell is outside the grid")
+        }
         given = try c.decode(Bool.self, forKey: .given)
         value = try c.decodeIfPresent(Int.self, forKey: .value)
+        if let value, !(1...9).contains(value) {
+            throw DecodingError.dataCorruptedError(forKey: .value, in: c, debugDescription: "Cell value is not 1-9")
+        }
         candidates = try c.decode(Set<Int>.self, forKey: .candidates)
         generatedCandidates = try c.decodeIfPresent(Set<Int>.self, forKey: .generatedCandidates) ?? []
         isError = try c.decode(Bool.self, forKey: .isError)

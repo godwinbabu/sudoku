@@ -55,6 +55,8 @@ final class AppController: ObservableObject {
     private let imageStore: ImportedImageStore
     /// Images saved for an import screen that has not created its game yet; never treated as orphans.
     private var pendingImageIDs: Set<String> = []
+    private var lastImageSave: Task<String?, Never>?
+    private var imageSavesInFlight = 0 // a photo is on disk before its id is pending, so cleanup waits
     /// True when imported_games.json could not be loaded. Its photos may still belong to the backup
     /// copy, so orphan cleanup is skipped for this session.
     private var importedGamesLoadFailed = false
@@ -169,7 +171,7 @@ final class AppController: ObservableObject {
         if !pendingCompletions.isEmpty { updateStats { _ in } } // handoffs an earlier launch could not finish
         settleLateTimes()
         let pending = importedGames.filter { $0.gameState.puzzle.hasUniqueSolution == nil }
-            .map { (id: $0.id, values: $0.gameState.puzzle.initialGrid.map { Int(String($0)) ?? 0 }) }
+            .map { (id: $0.id, values: $0.gameState.puzzle.initialGrid.sudokuDigits) }
         guard !pending.isEmpty else { return }
         Task {
             let counted = await Task.detached(priority: .utility) {
@@ -386,8 +388,9 @@ final class AppController: ObservableObject {
     nonisolated private static func makeImportedPuzzle(
         initialGrid: String, imageID: String?, date: Date, service: SudokuGeneratorService
     ) -> SudokuPuzzle? {
+        let initialGrid = initialGrid.replacingOccurrences(of: ".", with: "0") // stored grids are digits only
         guard initialGrid.count == 81, let solution = service.solve(initialGrid: initialGrid) else { return nil }
-        let values = initialGrid.map { Int(String($0)) ?? 0 }
+        let values = initialGrid.sudokuDigits
         // Level from the techniques needed; an import the solver can't finish is Master (CODESPEC 2.2).
         let unique = SolutionCounter.count(values, limit: 2) == 1
         let grade = PuzzleGrader.grade(values, allowsUniqueness: unique)?.grade
@@ -497,11 +500,30 @@ final class AppController: ObservableObject {
         save(settings, to: .settings)
     }
 
-    func saveImportedImage(_ image: UIImage) -> String? {
+    /// The resize and JPEG write run off the main thread.
+    /// Saves run one at a time, so each one sees the photos the one before it just added.
+    func saveImportedImage(_ image: UIImage) async -> String? {
+        let previous = lastImageSave
+        let task = Task { () -> String? in
+            _ = await previous?.value
+            return await writeImportedImage(image)
+        }
+        lastImageSave = task
+        return await task.value
+    }
+
+    private func writeImportedImage(_ image: UIImage) async -> String? {
         // A list that failed to load may still reference any photo, so evict nothing (like cleanupImportImages).
         let inUse = importedGamesLoadFailed ? nil
             : Set(importedGames.compactMap { $0.gameState.puzzle.importImageID }).union(pendingImageIDs)
-        guard settings.keepImportImages, let id = imageStore.save(image: image, inUse: inUse) else { return nil }
+        guard settings.keepImportImages else { return nil }
+        imageSavesInFlight += 1
+        defer { // a cleanup skipped during the save runs now
+            imageSavesInFlight -= 1
+            if imageSavesInFlight == 0 { cleanupImportImages() }
+        }
+        let store = imageStore
+        guard let id = await Task.detached(priority: .userInitiated, operation: { store.save(image: image, inUse: inUse) }).value else { return nil }
         pendingImageIDs.insert(id)
         return id
     }
@@ -528,7 +550,7 @@ final class AppController: ObservableObject {
 
     /// Scans the image folder only when the set of images in use changed, not on every autosave.
     private func cleanupImportImages() {
-        guard !importedGamesLoadFailed else { return }
+        guard !importedGamesLoadFailed, imageSavesInFlight == 0 else { return }
         let ids = Set(importedGames.compactMap { $0.gameState.puzzle.importImageID }).union(pendingImageIDs)
         guard ids != cleanedImageIDs else { return }
         imageStore.removeOrphans(keeping: ids)

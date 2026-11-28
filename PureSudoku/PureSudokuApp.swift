@@ -84,8 +84,9 @@ struct RootView: View {
         .onAppear(perform: updateDisplay)
         // Delivered on the main run loop: this closure is main-actor code (Swift 6 traps off it).
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.darkerSystemColorsStatusDidChangeNotification)
+            .merge(with: NotificationCenter.default.publisher(for: UIAccessibility.boldTextStatusDidChangeNotification))
             .receive(on: RunLoop.main)) { _ in
-            controller.objectWillChange.send() // Increase Contrast raises the Night floor (CODESPEC 9)
+            controller.objectWillChange.send() // Increase Contrast or Bold Text raises the Night floor (CODESPEC 9)
             updateDisplay()
         }
     }

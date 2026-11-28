@@ -4,6 +4,9 @@ import Vision
 import CoreImage
 
 struct SudokuImageDetector {
+    /// One context for every warp: Apple advises to reuse it.
+    private static let ciContext = CIContext()
+
     enum DetectionError: Error {
         case invalidImage
         case gridNotFound
@@ -176,8 +179,7 @@ struct SudokuImageDetector {
             throw DetectionError.processingFailed
         }
 
-        let context = CIContext()
-        guard let corrected = context.createCGImage(output, from: output.extent) else {
+        guard let corrected = Self.ciContext.createCGImage(output, from: output.extent) else {
             throw DetectionError.processingFailed
         }
         return corrected

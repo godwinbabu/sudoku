@@ -73,6 +73,9 @@ struct GameState: Codable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         puzzle = try container.decode(SudokuPuzzle.self, forKey: .puzzle)
         cells = try container.decode([SudokuCell].self, forKey: .cells)
+        guard cells.count == 81, Set(cells.map(\.index)).count == 81 else {
+            throw DecodingError.dataCorruptedError(forKey: .cells, in: container, debugDescription: "Cells are not 81 distinct positions")
+        }
         elapsedSeconds = try container.decode(Int.self, forKey: .elapsedSeconds)
         isCompleted = try container.decode(Bool.self, forKey: .isCompleted)
         usedReveal = try container.decode(Bool.self, forKey: .usedReveal)

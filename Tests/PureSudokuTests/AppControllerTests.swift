@@ -112,6 +112,23 @@ final class AppControllerTests: XCTestCase {
         XCTAssertEqual(line, "Saturday, November 21")
     }
 
+    /// The `.formatted` date line is the same text the old DateFormatter template gave, in several locales.
+    func testHomeDateLineMatchesTheTemplateFormatter() throws {
+        let (controller, _) = makeTestController()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "UTC"))
+        let date = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 21, hour: 22)))
+        for id in ["en_US", "en_GB", "de_DE", "fr_FR", "ja_JP", "es_ES"] {
+            let locale = Locale(identifier: id)
+            let formatter = DateFormatter()
+            formatter.calendar = calendar
+            formatter.locale = locale
+            formatter.setLocalizedDateFormatFromTemplate("EEEEMMMMd")
+            XCTAssertEqual(MainMenuViewModel(controller: controller).dateLine(at: date, calendar: calendar, locale: locale),
+                           formatter.string(from: date), id)
+        }
+    }
+
     /// A route whose game is gone resolves to no game, never to another level's game.
     func testMissingGamesResolveToNoGame() async {
         let (controller, _) = makeTestController()
@@ -320,10 +337,12 @@ final class AppControllerTests: XCTestCase {
         let controller = AppController(persistence: PersistenceManager(directory: dir), timeProvider: MockTimeProvider(),
                                        imageStore: ImportedImageStore(directory: imagesDir, maxImages: 1))
         let image = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { _ in }
-        let oldID = try XCTUnwrap(controller.saveImportedImage(image))
+        let oldIDSaved = await controller.saveImportedImage(image)
+        let oldID = try XCTUnwrap(oldIDSaved)
         let made = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: oldID)
         XCTAssertNotNil(made)
-        let newID = try XCTUnwrap(controller.saveImportedImage(image))
+        let newIDSaved = await controller.saveImportedImage(image)
+        let newID = try XCTUnwrap(newIDSaved)
         for id in [oldID, newID] {
             XCTAssertTrue(FileManager.default.fileExists(atPath: imagesDir.appendingPathComponent("\(id).jpg").path), id)
         }
@@ -332,7 +351,8 @@ final class AppControllerTests: XCTestCase {
     func testAutosaveOfAnImportDoesNotScanImages() async throws {
         let (controller, dir) = makeTestController()
         let image = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { _ in }
-        let imageID = try XCTUnwrap(controller.saveImportedImage(image))
+        let imageIDSaved = await controller.saveImportedImage(image)
+        let imageID = try XCTUnwrap(imageIDSaved)
         let gameMade = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: imageID)
         let game = try XCTUnwrap(gameMade)
         let stray = dir.appendingPathComponent("ImportedImages/stray.jpg")

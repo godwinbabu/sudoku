@@ -8,8 +8,8 @@ final class SaveSafetyTests: XCTestCase {
     private var dir: URL!
     private let clock = AdvancingTimeProvider()
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     }
 

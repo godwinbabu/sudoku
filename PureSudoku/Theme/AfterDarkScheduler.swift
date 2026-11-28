@@ -134,11 +134,6 @@ final class AfterDarkScheduler: NSObject {
         coordinate.flatMap { SolarCalculator.sunTimes(on: date, at: $0, timeZone: calendar.timeZone) }
     }
 
-    /// True when sunset and sunrise decide the window on `date`'s day.
-    func usesSun(_ settings: Settings, on date: Date? = nil) -> Bool {
-        settings.useLocationForAfterDark && sunTimes(on: date ?? now) != nil
-    }
-
     func isNight(_ settings: Settings, systemIsDark: Bool, at date: Date? = nil) -> Bool {
         look(settings, systemIsDark: systemIsDark, at: date) == .night
     }

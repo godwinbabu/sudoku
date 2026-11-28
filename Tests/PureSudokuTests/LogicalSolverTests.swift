@@ -47,8 +47,8 @@ final class LogicalSolverTests: XCTestCase {
         XCTAssertGreaterThan(solvedCount, Self.corpus.count / 2, "the solver should finish most generated puzzles")
     }
 
-    // swiftlint:disable:next cyclomatic_complexity
     /// Checks that a step's pattern really justifies it, on the board before the step.
+    // swiftlint:disable:next cyclomatic_complexity
     private static func patternProblem(_ step: TechniqueStep, on board: SolverBoard) -> String? {
         let cells = step.cells.map(\.cell)
         let digitMask = SolverBoard.mask(of: step.digits)
