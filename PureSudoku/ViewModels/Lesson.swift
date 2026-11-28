@@ -94,7 +94,7 @@ struct Lesson {
     /// and the step.
     static func example(for technique: Technique) -> Example? {
         for entry in BundledPuzzles.drills(for: technique) {
-            var board = SolverBoard(values: entry.initialGrid.map { Int(String($0)) ?? 0 })
+            var board = SolverBoard(values: entry.initialGrid.sudokuDigits)
             let solver = LogicalSolver()
             while let step = solver.nextStep(board) {
                 if step.technique == technique || (technique == .hiddenSingleBox && step.technique == .hiddenSingleLine) {

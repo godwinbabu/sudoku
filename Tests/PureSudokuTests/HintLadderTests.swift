@@ -14,6 +14,11 @@ final class HintLadderTests: XCTestCase {
         return GameViewModel(state: state, settings: settings, validator: SudokuValidator(), timeProvider: MockTimeProvider())
     }
 
+    /// An import's hint is worked out off the main thread: wait for the card.
+    private func waitForHint(_ viewModel: GameViewModel) async {
+        for _ in 0..<500 where viewModel.hint == nil { try? await Task.sleep(nanoseconds: 10_000_000) }
+    }
+
     private func values(_ viewModel: GameViewModel) -> [Int?] { viewModel.state.cells.map(\.value) }
 
     private func emptyCell(_ viewModel: GameViewModel, after skip: Int = 0) -> SudokuCell {
@@ -83,7 +88,7 @@ final class HintLadderTests: XCTestCase {
         let cell = emptyCell(viewModel)
         let placedInRow = viewModel.state.cells.first { $0.row == cell.row && $0.value != nil }!.value!
         viewModel.select(cell: cell)
-        viewModel.toggleMode()
+        viewModel.inputMode.toggle()
         viewModel.setDigit(solution[cell.index])
         viewModel.setDigit(placedInRow) // stale: already placed in the row
         viewModel.requestHint()
@@ -206,7 +211,7 @@ final class HintLadderTests: XCTestCase {
     }
 
     /// "Next step" on the clashing-entries card runs its Undo, like the card's own button.
-    func testHintToolUndoesOnTheEntriesConflictCard() throws {
+    func testHintToolUndoesOnTheEntriesConflictCard() async throws {
         let givens = String(TestData.puzzle.solutionGrid.prefix(9)) + String(repeating: "0", count: 72)
         let stored = try XCTUnwrap(SudokuGeneratorService().solve(initialGrid: givens))
         let puzzle = SudokuPuzzle(id: "import", difficulty: .hard, initialGrid: givens, solutionGrid: stored, source: .imported)
@@ -215,6 +220,7 @@ final class HintLadderTests: XCTestCase {
         viewModel.select(cell: below)
         viewModel.setDigit(Int(String(givens.first!))!) // same digit as the given above it: no solution fits
         viewModel.requestHint()
+        await waitForHint(viewModel)
         XCTAssertEqual(viewModel.hint?.content, .mistake(cell: nil, kind: .entriesConflict))
         viewModel.hintTool()
         XCTAssertNil(viewModel.hint)
@@ -293,7 +299,7 @@ final class HintLadderTests: XCTestCase {
         XCTAssertFalse(viewModel.state.usedReveal, "a hint is not a reveal")
     }
 
-    func testImportedPuzzleAcceptsANoteFromAnotherValidSolution() throws {
+    func testImportedPuzzleAcceptsANoteFromAnotherValidSolution() async throws {
         // Only the first row is given, so the puzzle has many solutions.
         let givens = String(TestData.puzzle.solutionGrid.prefix(9)) + String(repeating: "0", count: 72)
         let service = SudokuGeneratorService()
@@ -306,11 +312,33 @@ final class HintLadderTests: XCTestCase {
             digit != stored[cell] && service.solve(initialGrid: String(givens.prefix(cell)) + String(digit) + String(givens.dropFirst(cell + 1))) != nil
         })
         viewModel.select(cell: viewModel.state.cells.first { $0.index == cell }!)
-        viewModel.toggleMode()
+        viewModel.inputMode.toggle()
         viewModel.setDigit(other)
         viewModel.requestHint()
+        await waitForHint(viewModel)
         XCTAssertNotNil(viewModel.hint)
         if case .mistake = viewModel.hint?.content { XCTFail("a note that fits another solution is not a mistake") }
+    }
+
+    /// F3: an import's hint check runs off the main thread, so the card is not there at once, and a
+    /// move made meanwhile drops the stale answer.
+    func testImportedHintArrivesLaterAndDropsAStaleAnswer() async throws {
+        let givens = String(TestData.puzzle.solutionGrid.prefix(9)) + String(repeating: "0", count: 72)
+        let stored = try XCTUnwrap(SudokuGeneratorService().solve(initialGrid: givens))
+        let puzzle = SudokuPuzzle(id: "import", difficulty: .hard, initialGrid: givens, solutionGrid: stored, source: .imported)
+        let viewModel = makeViewModel(state: GameState.newGame(for: puzzle))
+        viewModel.requestHint()
+        XCTAssertNil(viewModel.hint, "the check has not finished on the main thread")
+        await waitForHint(viewModel)
+        XCTAssertNotNil(viewModel.hint)
+
+        viewModel.endHint()
+        viewModel.requestHint()
+        let cell = try XCTUnwrap(viewModel.state.cells.first { !$0.given })
+        viewModel.select(cell: cell)
+        viewModel.setDigit(Int(String(stored[stored.index(stored.startIndex, offsetBy: cell.index)]))!)
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertNil(viewModel.hint, "a move since the tap makes the answer stale")
     }
 
     func testEditingTheBoardClosesTheHint() {

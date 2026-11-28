@@ -60,10 +60,12 @@ final class ImportImageLifecycleTests: XCTestCase {
 
     func testEveryImportKeepsItsImage() async throws {
         let (controller, dir) = makeTestController()
-        let first = try XCTUnwrap(controller.saveImportedImage(image()))
+        let firstSaved = await controller.saveImportedImage(image())
+        let first = try XCTUnwrap(firstSaved)
         let made = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: first)
         XCTAssertNotNil(made)
-        let second = try XCTUnwrap(controller.saveImportedImage(image()))
+        let secondSaved = await controller.saveImportedImage(image())
+        let second = try XCTUnwrap(secondSaved)
         XCTAssertTrue(imageExists(second, in: dir), "pending image must survive cleanup")
         let madeSecond = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: second)
         XCTAssertNotNil(madeSecond)
@@ -73,7 +75,8 @@ final class ImportImageLifecycleTests: XCTestCase {
 
     func testDeletingImportedGameRemovesItsImage() async throws {
         let (controller, dir) = makeTestController()
-        let id = try XCTUnwrap(controller.saveImportedImage(image()))
+        let idSaved = await controller.saveImportedImage(image())
+        let id = try XCTUnwrap(idSaved)
         let gameMade = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: id)
         let game = try XCTUnwrap(gameMade)
         XCTAssertEqual(controller.savedImports.map(\.id), [game.id])
@@ -82,10 +85,11 @@ final class ImportImageLifecycleTests: XCTestCase {
         XCTAssertFalse(imageExists(id, in: dir))
     }
 
-    func testDiscardedImportScreenDeletesItsImage() throws {
+    func testDiscardedImportScreenDeletesItsImage() async throws {
         let (controller, dir) = makeTestController()
         let viewModel = ImportPuzzleViewModel(controller: controller)
         viewModel.updateImage(image())
+        for _ in 0..<500 where viewModel.imageID == nil { try await Task.sleep(nanoseconds: 10_000_000) } // saved off the main thread
         let id = try XCTUnwrap(viewModel.imageID)
         XCTAssertTrue(imageExists(id, in: dir))
         viewModel.discardIfUnused()
@@ -100,7 +104,8 @@ final class ImportImageLifecycleTests: XCTestCase {
         let oldID = try XCTUnwrap(store.save(image: image()))
         try Data("not json".utf8).write(to: dir.appendingPathComponent("imported_games.json"))
         let controller = AppController(persistence: PersistenceManager(directory: dir), timeProvider: MockTimeProvider(), imageStore: store)
-        let newID = try XCTUnwrap(controller.saveImportedImage(image()))
+        let newIDSaved = await controller.saveImportedImage(image())
+        let newID = try XCTUnwrap(newIDSaved)
         let made = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: newID)
         XCTAssertNotNil(made)
         XCTAssertTrue(imageExists(oldID, in: dir), "photo of the backed-up list must survive")

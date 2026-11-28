@@ -80,6 +80,9 @@ struct SudokuPuzzle: Codable, Equatable, Identifiable {
         difficulty = try container.decode(Difficulty.self, forKey: .difficulty)
         initialGrid = try container.decode(String.self, forKey: .initialGrid)
         solutionGrid = try container.decode(String.self, forKey: .solutionGrid)
+        for (grid, key) in [(initialGrid, CodingKeys.initialGrid), (solutionGrid, .solutionGrid)] where !grid.isSudokuGrid {
+            throw DecodingError.dataCorruptedError(forKey: key, in: container, debugDescription: "Grid is not 81 digits")
+        }
         // The grade is display data: an unreadable grade (e.g. a technique this build doesn't know) is
         // dropped rather than failing the whole save file. The next save then omits it — accepted.
         grade = (try? container.decodeIfPresent(PuzzleGrade.self, forKey: .grade)) ?? nil
@@ -107,4 +110,12 @@ struct SudokuPuzzle: Codable, Equatable, Identifiable {
         try container.encodeIfPresent(importImageID, forKey: .importImageID)
         try container.encodeIfPresent(hasUniqueSolution, forKey: .hasUniqueSolution)
     }
+}
+
+extension String {
+    /// True for exactly 81 ASCII digits (0 is an empty cell).
+    var isSudokuGrid: Bool { utf8.count == 81 && utf8.allSatisfy { (48...57).contains($0) } }
+
+    /// The digits of a grid string; 0 for an empty or unreadable character.
+    var sudokuDigits: [Int] { map { Int(String($0)) ?? 0 } }
 }

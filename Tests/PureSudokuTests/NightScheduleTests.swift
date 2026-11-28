@@ -63,7 +63,7 @@ final class NightScheduleTests: XCTestCase {
         let noon = date(uk, "2024-06-21 12:00")
         let scheduler = scheduler(at: noon, place: london, calendar: uk)
         let settings = Settings(nightAfterDark: true, adoptsSystemStyle: false)
-        XCTAssertTrue(scheduler.usesSun(settings))
+        XCTAssertNotNil(scheduler.sunTimes(on: noon))
         XCTAssertFalse(scheduler.isNight(settings, systemIsDark: false, at: date(uk, "2024-06-21 21:17")))
         XCTAssertTrue(scheduler.isNight(settings, systemIsDark: false, at: date(uk, "2024-06-21 21:25")))
         XCTAssertTrue(scheduler.isNight(settings, systemIsDark: false, at: date(uk, "2024-06-21 04:39")))
@@ -86,7 +86,6 @@ final class NightScheduleTests: XCTestCase {
             var settings = settings
             // With a place, turning location off also falls back to the fixed hours.
             if scheduler.coordinate != nil { settings.useLocationForAfterDark = false }
-            XCTAssertFalse(scheduler.usesSun(settings))
             XCTAssertFalse(scheduler.isNight(settings, systemIsDark: true, at: date(uk, "2024-06-21 20:59")))
             XCTAssertTrue(scheduler.isNight(settings, systemIsDark: false, at: date(uk, "2024-06-21 21:00")))
             XCTAssertTrue(scheduler.isNight(settings, systemIsDark: false, at: date(uk, "2024-06-22 06:29")))
@@ -143,11 +142,10 @@ final class NightScheduleTests: XCTestCase {
         let scheduler = scheduler(at: date(uk, "2024-06-21 12:00"), place: london, calendar: uk)
         let settings = Settings(nightAfterDark: true, adoptsSystemStyle: false)
         scheduler.schedule(for: settings)
-        XCTAssertTrue(scheduler.usesSun(settings))
+        XCTAssertNotNil(scheduler.coordinate)
         scheduler.handleAuthorization(.denied)
         XCTAssertNil(scheduler.coordinate)
         XCTAssertTrue(scheduler.isLocationDenied)
-        XCTAssertFalse(scheduler.usesSun(settings))
         XCTAssertEqual(scheduler.scheduledFire, date(uk, "2024-06-21 21:00").addingTimeInterval(1))
     }
 

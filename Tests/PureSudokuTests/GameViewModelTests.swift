@@ -81,7 +81,7 @@ final class GameViewModelTests: XCTestCase {
         let viewModel = makeViewModel()
         guard let cell = viewModel.state.cells.first(where: { !$0.given }) else { return XCTFail("No editable cell") }
         viewModel.select(cell: cell)
-        viewModel.toggleMode()
+        viewModel.inputMode.toggle()
         viewModel.setDigit(4)
         XCTAssertTrue(viewModel.state.cells.first(where: { $0.id == cell.id })?.candidates.contains(4) ?? false)
         viewModel.setDigit(4)
@@ -94,14 +94,14 @@ final class GameViewModelTests: XCTestCase {
         let viewModel = makeViewModel(settings: settings)
         guard let editable = viewModel.state.cells.first(where: { !$0.given }) else { return XCTFail("No editable cell") }
         viewModel.select(cell: editable)
-        viewModel.toggleMode()
+        viewModel.inputMode.toggle()
         viewModel.setDigit(3)
         // ensure peer candidate exists
         guard let peer = viewModel.state.cells.first(where: { $0.row == editable.row && !$0.given && $0.id != editable.id }) else { return XCTFail("Missing peer") }
         viewModel.select(cell: peer)
-        viewModel.toggleMode()
+        viewModel.inputMode.toggle()
         viewModel.setDigit(3)
-        viewModel.toggleMode() // back to normal
+        viewModel.inputMode.toggle() // back to normal
         viewModel.select(cell: editable)
         viewModel.setDigit(3)
         let updatedPeer = viewModel.state.cells.first(where: { $0.id == peer.id })
@@ -187,7 +187,7 @@ final class GameViewModelTests: XCTestCase {
         // A later, unrelated move must not erase the check result.
         let other = viewModel.state.cells.first(where: { !$0.given && $0.id != cell.id })!
         viewModel.select(cell: other)
-        viewModel.toggleMode()
+        viewModel.inputMode.toggle()
         viewModel.setDigit(3)
         XCTAssertTrue(viewModel.state.cells[cell.index].isError)
     }
@@ -459,7 +459,7 @@ final class GameViewModelTests: XCTestCase {
         guard let cell = viewModel.state.cells.first(where: { !$0.given }) else { return XCTFail("No editable cell") }
 
         viewModel.select(cell: cell)
-        viewModel.toggleMode()
+        viewModel.inputMode.toggle()
         viewModel.setDigit(4)
         XCTAssertTrue(viewModel.state.cells.first(where: { $0.id == cell.id })?.candidates.contains(4) ?? false)
         XCTAssertTrue(viewModel.canUndo)

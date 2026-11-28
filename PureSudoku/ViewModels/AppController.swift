@@ -167,7 +167,7 @@ final class AppController: ObservableObject {
         if !pendingCompletions.isEmpty { updateStats { _ in } } // handoffs an earlier launch could not finish
         settleLateTimes()
         let pending = importedGames.filter { $0.gameState.puzzle.hasUniqueSolution == nil }
-            .map { (id: $0.id, values: $0.gameState.puzzle.initialGrid.map { Int(String($0)) ?? 0 }) }
+            .map { (id: $0.id, values: $0.gameState.puzzle.initialGrid.sudokuDigits) }
         guard !pending.isEmpty else { return }
         Task {
             let counted = await Task.detached(priority: .utility) {
@@ -385,7 +385,7 @@ final class AppController: ObservableObject {
         initialGrid: String, imageID: String?, date: Date, service: SudokuGeneratorService
     ) -> SudokuPuzzle? {
         guard initialGrid.count == 81, let solution = service.solve(initialGrid: initialGrid) else { return nil }
-        let values = initialGrid.map { Int(String($0)) ?? 0 }
+        let values = initialGrid.sudokuDigits
         // Level from the techniques needed; an import the solver can't finish is Master (CODESPEC 2.2).
         let unique = SolutionCounter.count(values, limit: 2) == 1
         let grade = PuzzleGrader.grade(values, allowsUniqueness: unique)?.grade
@@ -495,11 +495,14 @@ final class AppController: ObservableObject {
         save(settings, to: .settings)
     }
 
-    func saveImportedImage(_ image: UIImage) -> String? {
+    /// The resize and JPEG write run off the main thread.
+    func saveImportedImage(_ image: UIImage) async -> String? {
         // A list that failed to load may still reference any photo, so evict nothing (like cleanupImportImages).
         let inUse = importedGamesLoadFailed ? nil
             : Set(importedGames.compactMap { $0.gameState.puzzle.importImageID }).union(pendingImageIDs)
-        guard settings.keepImportImages, let id = imageStore.save(image: image, inUse: inUse) else { return nil }
+        guard settings.keepImportImages else { return nil }
+        let store = imageStore
+        guard let id = await Task.detached(priority: .userInitiated, operation: { store.save(image: image, inUse: inUse) }).value else { return nil }
         pendingImageIDs.insert(id)
         return id
     }

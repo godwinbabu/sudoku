@@ -35,6 +35,17 @@ enum PSFont {
         }
     }
 
+    /// One step heavier when iOS Bold Text is on (CODESPEC 9); the bundled faces stop at bold.
+    static func raised(_ weight: Font.Weight, boldText: Bool) -> Font.Weight {
+        guard boldText else { return weight }
+        switch weight {
+        case .ultraLight, .thin, .light, .regular: return .medium
+        case .medium: return .semibold
+        case .semibold: return .bold
+        default: return weight
+        }
+    }
+
     /// A bundled face at a fixed size. Board digits and keys use this: they follow Clarity, not Dynamic Type.
     static func fixed(_ size: CGFloat, weight: Font.Weight, display: Bool = true) -> Font {
         .custom(faceName(weight: weight, display: display), fixedSize: size)
@@ -53,11 +64,12 @@ private struct PSFontModifier: ViewModifier {
     let design: Font.Design
     let monospacedDigit: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
 
     func body(content: Content) -> some View {
         // `.serif` was the v2 display face; v3 draws display text in Bricolage Grotesque (CODESPEC 7.2).
         let display = design == .serif
-        let font = Font.custom(PSFont.faceName(weight: weight, display: display),
+        let font = Font.custom(PSFont.faceName(weight: PSFont.raised(weight, boldText: legibilityWeight == .bold), display: display),
                                fixedSize: PSFont.scaledSize(size, at: dynamicTypeSize))
         content
             .font(monospacedDigit ? font.monospacedDigit() : font)

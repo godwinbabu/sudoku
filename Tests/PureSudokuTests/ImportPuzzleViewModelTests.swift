@@ -218,12 +218,13 @@ final class ImportPuzzleViewModelTests: XCTestCase {
     }
 
     /// Start over drops the photo, the digits and Type it in, and goes back to Source.
-    func testStartOverReturnsToSourceAndDeletesThePhoto() {
+    func testStartOverReturnsToSourceAndDeletesThePhoto() async {
         var deleted: [String] = []
         let viewModel = ImportPuzzleViewModel(createGame: { _, _, _ in nil }, saveImage: { _ in "photo-1" },
                                               deleteImage: { deleted.append($0) })
         viewModel.updateImage(UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { _ in })
         XCTAssertEqual(viewModel.step, .reading, "Reading shows at once, never Check the grid first")
+        await waitUntil { viewModel.imageID != nil } // the photo is saved off the main thread
         var values = [Int?](repeating: nil, count: 81)
         values[0] = 5
         viewModel.loadGrid(values, unsure: [0])

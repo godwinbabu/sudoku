@@ -541,4 +541,15 @@ extension NightPaletteTests {
             }
         }
     }
+
+    /// iOS Bold Text raises each chrome weight one step; Bold Text off changes nothing (CODESPEC 9).
+    func testBoldTextRaisesWeightsOneStep() {
+        XCTAssertEqual(PSFont.raised(.regular, boldText: true), .medium)
+        XCTAssertEqual(PSFont.raised(.medium, boldText: true), .semibold)
+        XCTAssertEqual(PSFont.raised(.semibold, boldText: true), .bold)
+        XCTAssertEqual(PSFont.raised(.heavy, boldText: true), .heavy)
+        for weight in [Font.Weight.regular, .medium, .semibold, .bold, .heavy] {
+            XCTAssertEqual(PSFont.raised(weight, boldText: false), weight)
+        }
+    }
 }

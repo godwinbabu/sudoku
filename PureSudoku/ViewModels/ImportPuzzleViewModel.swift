@@ -38,7 +38,7 @@ final class ImportPuzzleViewModel: ObservableObject {
     private let imageDetector: SudokuImageDetector
     /// Grid, photo id, and a check that the import is still current when the game is ready to save.
     private let createGame: @MainActor (String, String?, @escaping @MainActor () -> Bool) async -> ImportedGame?
-    private let saveImage: (UIImage) -> String?
+    private let saveImage: (UIImage) async -> String?
     private let deleteImage: (String) -> Void
     private var solveTask: Task<Void, Never>?
     /// Bumped by every new photo request and every manual edit; results for older tokens are dropped.
@@ -52,12 +52,12 @@ final class ImportPuzzleViewModel: ObservableObject {
     init(
         countSolutions: @escaping @Sendable (String) async -> Int = { grid in
             await Task.detached(priority: .userInitiated) {
-                SolutionCounter.count(grid.map { Int(String($0)) ?? 0 }, limit: 2)
+                SolutionCounter.count(grid.sudokuDigits, limit: 2)
             }.value
         },
         imageDetector: SudokuImageDetector = SudokuImageDetector(),
         createGame: @escaping @MainActor (String, String?, @escaping @MainActor () -> Bool) async -> ImportedGame?,
-        saveImage: @escaping (UIImage) -> String?,
+        saveImage: @escaping (UIImage) async -> String?,
         deleteImage: @escaping (String) -> Void
     ) {
         self.countSolutions = countSolutions
@@ -81,7 +81,7 @@ final class ImportPuzzleViewModel: ObservableObject {
                 await controller.createImportedGame(initialGrid: grid, imageID: imageID, isCurrent: isCurrent)
             },
             saveImage: { image in
-                controller.saveImportedImage(image)
+                await controller.saveImportedImage(image)
             },
             deleteImage: { id in
                 controller.removeImportedImage(id: id)
@@ -236,12 +236,22 @@ final class ImportPuzzleViewModel: ObservableObject {
         detectionMessage = nil
         unsureIndices = []
         guard let image else { return }
-        imageID = saveImage(image)
         isDetecting = true // now, not inside the task, so Check the grid never flashes before Reading
         let token = requestToken
         detectionTask = Task { [weak self] in
-            await self?.detectGrid(from: image, token: token)
+            await self?.saveAndDetect(image, token: token)
         }
+    }
+
+    /// The photo is saved off the main thread; a photo replaced or closed meanwhile is deleted again.
+    private func saveAndDetect(_ image: UIImage, token: Int) async {
+        let id = await saveImage(image)
+        guard token == requestToken else {
+            if let id { deleteImage(id) }
+            return
+        }
+        imageID = id
+        await detectGrid(from: image, token: token)
     }
 
     /// Nil if the grid changed or the screen closed while the game was being built.
