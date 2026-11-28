@@ -29,6 +29,24 @@ extension PureSudokuUITests {
         }
     }
 
+    /// On a wide iPad window, Hush covers the whole window and a tap beside the column wakes it (CODESPEC 3.2).
+    func testHushCoversTheWholeWindow() throws {
+        try XCTSkipUnless(isPad, "wide windows only")
+        let app = launchApp()
+        startLevel("easy", in: app)
+        let game = element("gameView", in: app)
+        XCTAssertTrue(game.waitForExistence(timeout: 3))
+        game.twoFingerTap()
+        let hush = element("hushView", in: app)
+        XCTAssertTrue(hush.waitForExistence(timeout: 2))
+        // The window's left edge is outside the centred column when the window is wider than it.
+        let window = app.windows.firstMatch
+        XCTAssertGreaterThan(window.frame.width, 900, "this test needs a window wider than the column")
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["tool_notes"].waitForExistence(timeout: 3))
+        XCTAssertFalse(hush.exists)
+    }
+
     /// The keypad is in the window, 44 pt tall or more, and no wider than the column.
     private func assertBoardFits(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let window = app.windows.firstMatch.frame

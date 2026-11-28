@@ -133,7 +133,10 @@ struct GameView: View {
         .toolbar(.hidden, for: .navigationBar)
         .statusBarHidden(isHushed || isGoodnight || (theme.isNight && controller.settings.hideStatusBarInGames))
         .onChangeOf(theme.isNight || isHushed || isGoodnight) { controller.hidesHomeIndicator = $0 }
-        .onChangeOf(isHushed || isGoodnight) { controller.showsBlackout = $0 }
+        .onChangeOf(isHushed || isGoodnight) {
+            controller.showsBlackout = $0
+            controller.endBlackout = $0 ? { if isGoodnight { popToRoot() } else { endHush() } } : nil
+        }
         .onAppear {
             controller.hidesHomeIndicator = theme.isNight || isHushed || isGoodnight
             viewModel.apply(settings: controller.settings)
@@ -143,6 +146,7 @@ struct GameView: View {
         .onDisappear {
             controller.hidesHomeIndicator = false
             controller.showsBlackout = false
+            controller.endBlackout = nil
             viewModel.handleSceneDidDisappear()
             drift.update(active: false)
             controller.driftSteps = 0

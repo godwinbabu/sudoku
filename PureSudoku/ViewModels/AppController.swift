@@ -30,6 +30,8 @@ final class AppController: ObservableObject {
     @Published var hidesHomeIndicator = false
     /// Set by a game while Hush or Goodnight shows pure black; the root hides the build label for it.
     @Published var showsBlackout = false
+    /// Wakes Hush or Goodnight. The root calls it for a tap beside the centred column on a wide window.
+    var endBlackout: (() -> Void)?
     /// The first-night welcome → calibrate → result flow (CODESPEC 11.3).
     @Published private(set) var showsFirstNight = false
     /// This game's Drift steps, set by the game screen: the backlight follows the drifted glow.

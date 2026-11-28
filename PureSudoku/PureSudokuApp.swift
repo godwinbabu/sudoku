@@ -54,7 +54,14 @@ struct RootView: View {
                 .allowsHitTesting(false)
             }
         }
-        .background(controller.palette.bg.ignoresSafeArea())
+        // Pure black beside the column while Hush, Goodnight or the first-night screen shows.
+        .background {
+            if controller.showsBlackout {
+                Color.black.ignoresSafeArea().contentShape(Rectangle()).onTapGesture { controller.endBlackout?() }
+            } else {
+                (controller.showsFirstNight ? Color.black : controller.palette.bg).ignoresSafeArea()
+            }
+        }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: controller.showsNightSheet)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsFirstNight)
         .environmentObject(controller)
