@@ -50,6 +50,24 @@ extension PureSudokuUITests {
         XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 3), .completed, "a tap beside the column wakes Hush")
     }
 
+    /// On a wide iPad window, a confirmation's dim layer reaches the window edge; a tap there cancels it.
+    func testConfirmationDimCoversTheWholeWindow() throws {
+        try XCTSkipUnless(isPad, "wide windows only")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+        let app = launchApp()
+        startLevel("easy", in: app)
+        let window = app.windows.firstMatch
+        try XCTSkipUnless(window.frame.width > 900, "no side strip when the window is not wider than the column")
+        app.buttons["moreButton"].tap()
+        app.buttons["menu_restart"].tap()
+        let dialog = element("confirmDialog", in: app)
+        XCTAssertTrue(dialog.waitForExistence(timeout: 3))
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: dialog)
+        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 3), .completed, "a tap beside the column cancels")
+    }
+
     /// The keypad is in the window, 44 pt tall or more, and no wider than the column.
     private func assertBoardFits(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let window = app.windows.firstMatch.frame

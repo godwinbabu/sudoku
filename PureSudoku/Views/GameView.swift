@@ -77,7 +77,7 @@ struct GameView: View {
                         VStack(spacing: 0) {
                             header(theme: theme)
                             boardArea(theme: theme, side: side).padding(.top, 8)
-                            hintArea(theme: theme, isDone: isDone)
+                            hintArea(theme: theme, isDone: isDone, grows: true)
                         }
                     }
                     bars(theme: theme)
@@ -474,9 +474,9 @@ struct GameView: View {
 // MARK: - Tool bar and keypad
 
 extension GameView {
-    /// The hint card's slot. It fills the slot; the tools and keypad below keep their place.
+    /// The hint card's slot. `grows`: in the scrolling layout the card takes the height it needs. It fills the slot; the tools and keypad below keep their place.
     @ViewBuilder
-    private func hintArea(theme: PSPalette, isDone: Bool) -> some View {
+    private func hintArea(theme: PSPalette, isDone: Bool, grows: Bool = false) -> some View {
         Group {
             if let coach = viewModel.coach, !isDone {
                 coachCard(coach, theme: theme)
@@ -487,7 +487,7 @@ extension GameView {
             }
         }
         // At accessibility sizes the slot also takes the free room above the tools.
-        .frame(minHeight: Self.hintSlotHeight, maxHeight: dynamicTypeSize.isAccessibilitySize ? .infinity : Self.hintSlotHeight)
+        .frame(minHeight: Self.hintSlotHeight, maxHeight: grows || dynamicTypeSize.isAccessibilitySize ? .infinity : Self.hintSlotHeight)
         .padding(.top, 10)
         .padding(.horizontal, 16)
     }

@@ -12,6 +12,7 @@ Each section ends with the tests it needs. Code comments cite the section number
 - Platform: iOS, on iPhone and iPad.
   - Layout follows the window size, not the device. The app works in a full screen, Split View, Slide Over, Stage Manager and on a foldable iPhone that resizes at run time.
   - Content is one column. The column is at most 840 pt wide and centred; the screen's background fills the rest. The board is square and never wider than the column.
+  - A confirmation's dim layer covers the whole window, not only the column. A tap on it beside the column cancels.
   - iPhone: portrait only (and upside down), as before. iPad: every orientation.
   - The app has one window. One saved game, one set of settings and one screen brightness are shared, so a second window would fight over them.
   - Text that names the device ("this iPhone") says "this iPad" on an iPad. The camera permission text cannot change by device, so it says "this device".
