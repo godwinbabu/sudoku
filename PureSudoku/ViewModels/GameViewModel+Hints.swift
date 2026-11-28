@@ -70,7 +70,7 @@ extension GameViewModel {
     private func showHint(
         _ checked: (state: GameState, entriesFit: Bool, mistake: (cell: Int, kind: HintSession.MistakeKind)?), target: Int?
     ) {
-        state = checked.state
+        state.puzzle = checked.state.puzzle // the check only changes the answer; time and flags may have moved on
         if !checked.entriesFit {
             // TODO(phase 4): with hasUniqueSolution, a unique import can point at the wrong digit like a generated puzzle.
             hint = HintSession(content: .mistake(cell: nil, kind: .entriesConflict))

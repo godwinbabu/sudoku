@@ -341,6 +341,19 @@ final class HintLadderTests: XCTestCase {
         XCTAssertNil(viewModel.hint, "a move since the tap makes the answer stale")
     }
 
+    /// The off-main check must not roll back time or flags that changed while it ran.
+    func testImportedHintKeepsTimeAddedWhileItRuns() async throws {
+        let givens = String(TestData.puzzle.solutionGrid.prefix(9)) + String(repeating: "0", count: 72)
+        let stored = try XCTUnwrap(SudokuGeneratorService().solve(initialGrid: givens))
+        let puzzle = SudokuPuzzle(id: "import", difficulty: .hard, initialGrid: givens, solutionGrid: stored, source: .imported)
+        let viewModel = makeViewModel(state: GameState.newGame(for: puzzle))
+        viewModel.requestHint()
+        viewModel.state.elapsedSeconds = 77 // as pauseTimer does when the app backgrounds mid-check
+        await waitForHint(viewModel)
+        XCTAssertNotNil(viewModel.hint)
+        XCTAssertEqual(viewModel.state.elapsedSeconds, 77)
+    }
+
     func testEditingTheBoardClosesTheHint() {
         let viewModel = makeViewModel()
         viewModel.requestHint()
