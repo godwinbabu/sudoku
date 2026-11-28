@@ -21,6 +21,7 @@ extension PureSudokuUITests {
         XCTAssertTrue(app.buttons["number_1"].waitForExistence(timeout: 3))
 
         guard isPad else { return }
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait } // a failure must not leave later tests rotated
         for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
             XCUIDevice.shared.orientation = orientation
             XCTAssertTrue(app.buttons["number_1"].waitForExistence(timeout: 3))
@@ -46,6 +47,7 @@ extension PureSudokuUITests {
     /// set `TEST_RUNNER_PS_TOUR=1` to run it.
     func testLayoutTour() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["PS_TOUR"] != nil, "screenshot tour only")
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
         for look in ["light", "dark", "night"] {
             let app = launchApp(["-uiTestAppearance", look])
             tourShot(app, "\(look)-home")
@@ -100,6 +102,7 @@ extension PureSudokuUITests {
     func testHoldLandscapeGame() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["PS_HOLD"] != nil, "screenshot hold only")
         let look = ProcessInfo.processInfo.environment["PS_HOLD"] ?? "light"
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
         let app = launchApp(["-uiTestAppearance", look])
         startLevel("easy", in: app)
         XCTAssertTrue(element("gameView", in: app).waitForExistence(timeout: 5))

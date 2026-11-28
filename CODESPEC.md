@@ -10,7 +10,7 @@ Each section ends with the tests it needs. Code comments cite the section number
 
 - Display name: Sudoku Masters. The target, module, bundle id and test targets keep the name PureSudoku.
 - Platform: iOS, on iPhone and iPad.
-  - Layout follows the window size, not the device. The app works in a full screen, Split View, Slide Over, Stage Manager and on a foldable iPhone that resizes at run time.
+  - Layout follows the window size, not the device. The app works in a full screen, Split View, Slide Over, Stage Manager and on a foldable iPhone that resizes at run time. A window must be at least about 490 pt tall: the board is never smaller than 120 pt, and the keypad needs the rest (3.2).
   - Content is one column. The column is at most 720 pt wide and centred; the screen's background fills the rest. The board is square and never wider than the column.
   - iPhone: portrait only (and upside down), as before. iPad: every orientation.
   - The app has one window. One saved game, one set of settings and one screen brightness are shared, so a second window would fight over them.
@@ -379,7 +379,7 @@ Tests:
 
 ### 3.3 Journal (stats and settings)
 
-The SwiftUI view is `JournalView`. It has the header line "Nothing here leaves this iPhone" and the title "Journal". Groups are surface cards (26 pt corners) under 15 pt ink2 labels.
+The SwiftUI view is `JournalView`. It has the header line "Nothing here leaves this iPhone" (this iPad on an iPad) and the title "Journal". Groups are surface cards (26 pt corners) under 15 pt ink2 labels.
 
 - Streak card:
   - The current streak (Bricolage 40, 800) over "days in a row".
@@ -408,7 +408,7 @@ The SwiftUI view is `JournalView`. It has the header line "Nothing here leaves t
   - Imported photos · Clear. It asks first, with a custom confirmation.
   - Show build number.
 - About:
-  - "Everything stays on this iPhone. No account, no network, no analytics. Silent by design — no sounds or vibration unless you turn them on."
+  - "Everything stays on this iPhone (iPad on an iPad). No account, no network, no analytics. Silent by design — no sounds or vibration unless you turn them on."
   - Licences pushes `LicencesView`. It shows the SIL Open Font License text of Bricolage Grotesque and DM Sans, read from Resources/Fonts.
   - One selectable line, for example "Version 1.0 (412) · 5e4a202". It holds the marketing version, the build number and the short commit SHA.
     - The build number is the commit count. The "Stamp build number" build phase writes it into the built Info.plist.
@@ -445,7 +445,7 @@ Tests:
 It has three steps (`ImportPuzzleViewModel.step`). They change with a 300 ms fade (none with Reduce Motion).
 
 Source:
-- Title "Import a puzzle" (serif 32). Text: "From a newspaper, a book or a screenshot. The photo is read on this iPhone and never uploaded."
+- Title "Import a puzzle" (serif 32). Text: "From a newspaper, a book or a screenshot. The photo is read on this iPhone (iPad on an iPad) and never uploaded."
 - Four option cards:
   - Take a photo (Camera). It is disabled with "No camera on this device" when there is no camera.
   - Choose from Photos ("Screenshots work best").
@@ -1027,7 +1027,7 @@ struct Stats: Codable {
 Damaged files:
 
 - A file that reads but cannot be decoded is moved aside as `name.corrupt-<time>.json`. That data starts over.
-- Home then shows a calm notice: a hairline box, no fill, with an outline OK button. It names what was reset and says "The old data was kept on this iPhone."
+- Home then shows a calm notice: a hairline box, no fill, with an outline OK button. It names what was reset and says "The old data was kept on this iPhone." (iPad on an iPad).
 - The notice comes from the set-aside copies on disk, so it cannot be lost. It lists every copy the player has not acknowledged.
 - Tapping OK saves the copy names as acknowledged in `reset_notice.json`. If that save fails, or that file is damaged, the notice shows again at the next launch.
 - A later corruption shows the notice again for the new copy only.

@@ -1,6 +1,6 @@
 # Sudoku Masters
 
-Sudoku Masters is an offline Sudoku app for iPhone. It teaches solving techniques, and it is comfortable to use in bed, in the dark, without waking someone nearby. The code name is PureSudoku.
+Sudoku Masters is an offline Sudoku app for iPhone and iPad. It teaches solving techniques, and it is comfortable to use in bed, in the dark, without waking someone nearby. The code name is PureSudoku.
 
 ## Features
 
@@ -8,9 +8,9 @@ Sudoku Masters is an offline Sudoku app for iPhone. It teaches solving technique
 - Night appearance: black screen, dim warm digits, separate Glow and Warmth controls. Night turns sound and vibration off.
 - Graduated hints. A hint card first says where to look, then names the technique, then shows why it works on your own board.
 - A Learn tab with a lesson for each technique, and practice puzzles for each one.
-- Photo import. Take a photo of a printed puzzle, pick one from Photos, type it in, or paste it. The app reads the photo on the iPhone and never uploads it.
+- Photo import. Take a photo of a printed puzzle, pick one from Photos, type it in, or paste it. The app reads the photo on the device and never uploads it.
 - Notes, undo, mistake checking, and a Journal with streaks, best times and settings.
-- No account, no network, no analytics. Everything stays on the iPhone.
+- No account, no network, no analytics. Everything stays on the device.
 
 ## Requirements
 

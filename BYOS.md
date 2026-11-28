@@ -5,7 +5,7 @@ BYOS lets a player import a printed or on-screen puzzle as a photo, a screenshot
 ## Goals
 
 - Import a puzzle from a photo or screenshot, check the read, and start a normal game.
-- Stay offline. The photo is read on the iPhone and never uploaded.
+- Stay offline. The photo is read on the device and never uploaded.
 - Keep the visuals calm and the Night appearance intact.
 - Count imported games in stats and streaks.
 - Keep photos on the device without letting storage grow without limit.
@@ -53,7 +53,7 @@ If the read is partial or fails, the player still gets the grid to correct by ha
 `ImportedImageStore` keeps photos in `Application Support/PureSudoku/ImportedImages`, one JPEG per photo, named by its ID.
 
 - Longest side at most 2048 px, JPEG quality 0.7.
-- The folder is excluded from backups. Photos stay on the iPhone.
+- The folder is excluded from backups. Photos stay on the device.
 - After a new photo is saved, the store deletes the oldest photos beyond 50. It never deletes a photo an import still shows, so the folder can hold more than 50.
 - The app removes photos that no import uses. It scans only when the set of photos in use changes.
 - If the list of imports is unknown (it failed to load), nothing is deleted.
