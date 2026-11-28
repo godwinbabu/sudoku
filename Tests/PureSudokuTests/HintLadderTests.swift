@@ -367,6 +367,21 @@ final class HintLadderTests: XCTestCase {
         XCTAssertNotNil(viewModel.selectedCellID)
     }
 
+    /// Leaving the game while the import check runs: no card opens and no hint is logged.
+    func testLeavingTheGameDuringTheImportedCheckDropsTheHint() async throws {
+        let givens = String(TestData.puzzle.solutionGrid.prefix(9)) + String(repeating: "0", count: 72)
+        let stored = try XCTUnwrap(SudokuGeneratorService().solve(initialGrid: givens))
+        let puzzle = SudokuPuzzle(id: "import", difficulty: .hard, initialGrid: givens, solutionGrid: stored, source: .imported)
+        let viewModel = makeViewModel(state: GameState.newGame(for: puzzle))
+        var shown = 0
+        viewModel.onHintShown = { _, _, _ in shown += 1 }
+        viewModel.requestHint()
+        viewModel.handleSceneDidDisappear()
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertNil(viewModel.hint)
+        XCTAssertEqual(shown, 0)
+    }
+
     func testEditingTheBoardClosesTheHint() {
         let viewModel = makeViewModel()
         viewModel.requestHint()

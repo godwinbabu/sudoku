@@ -76,8 +76,9 @@ final class ImportImageLifecycleTests: XCTestCase {
     /// A cleanup that runs while a photo is saved (written, id not yet pending) must not delete it.
     func testCleanupDuringASaveKeepsThePhoto() async throws {
         let (controller, dir) = makeTestController()
-        let made = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid)
-        let game = try XCTUnwrap(made)
+        let firstSaved = await controller.saveImportedImage(image())
+        let made = await controller.createImportedGame(initialGrid: TestData.puzzle.initialGrid, imageID: firstSaved)
+        let game = try XCTUnwrap(made) // owns a photo, so deleting it changes the ids in use and runs the cleanup
         let photo = image()
         let save = Task { await controller.saveImportedImage(photo) }
         await Task.yield()

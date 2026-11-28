@@ -155,6 +155,7 @@ final class GameViewModel: ObservableObject {
 
     func handleSceneDidDisappear() {
         isSceneVisible = false
+        hintRequestToken += 1 // a check still running must not open a hint on a screen the player left
         let elapsed = calculateAndStopTimer()
         var newState = self.state
         newState.elapsedSeconds += elapsed
