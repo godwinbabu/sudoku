@@ -68,6 +68,17 @@ struct RootView: View {
                     }
             }
         }
+        #if DEBUG
+        // UI tests have no multi-touch tap at a point, so this gives them an element beside the column.
+        .overlay(alignment: .leading) {
+            if ProcessInfo.processInfo.arguments.contains("-uiTestSideProbe") {
+                Color.clear.frame(width: 44, height: 44)
+                    .accessibilityElement()
+                    .accessibilityIdentifier("sideProbe")
+                    .allowsHitTesting(false) // the window-wide two-finger tap still sees the touch
+            }
+        }
+        #endif
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsBlackout) // the sides fade with the column
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: controller.showsNightSheet)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsFirstNight)

@@ -63,14 +63,19 @@ struct JournalView: View {
 
     /// The count (Bricolage 40), "days in a row", and the week: filled circles by day, a ring with a dot
     /// at night; a plain ring for a day without a solve. Shape, not hue, carries it.
+    /// Redrawn each minute, so the streak and week move on at 4 am while the Journal is open.
     private var streak: some View {
+        TimelineView(.everyMinute) { context in streakCard(at: context.date) }
+    }
+
+    private func streakCard(at now: Date) -> some View {
         PSAdaptiveStack(spacing: 18) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(viewModel.streak())")
+                Text("\(viewModel.streak(at: now))")
                     .font(PSFont.fixed(40, weight: .heavy).monospacedDigit())
                     .foregroundStyle(theme.ink)
                 Text("days in a row").psFont(15).foregroundStyle(theme.ink2).fixedSize()
-                if let line = viewModel.lastSolvedLine() {
+                if let line = viewModel.lastSolvedLine(at: now) {
                     Text(line).psFont(13).foregroundStyle(theme.ink2)
                 }
             }
@@ -78,7 +83,7 @@ struct JournalView: View {
             .accessibilityIdentifier("journal_streak")
             Spacer(minLength: 0)
             HStack(spacing: 2) {
-                ForEach(Array(viewModel.week().enumerated()), id: \.offset) { _, item in
+                ForEach(Array(viewModel.week(at: now).enumerated()), id: \.offset) { _, item in
                     VStack(spacing: 6) {
                         dayMarker(solved: item.solved)
                         Text(item.day).psFont(11, weight: .semibold).foregroundStyle(theme.ink2)

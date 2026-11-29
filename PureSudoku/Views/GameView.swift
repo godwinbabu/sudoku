@@ -54,9 +54,6 @@ struct GameView: View {
         forcesScroll || height - chromeHeight - barsBottom < minBoardSide
     }
 
-    /// UI tests cannot resize a window, so this argument makes any window use the short-window layout.
-    private static let forcesScroll = ProcessInfo.processInfo.arguments.contains("-uiTestScrollLayout")
-
     static func boardSide(width: CGFloat, height: CGFloat, barsBottom: CGFloat) -> CGFloat {
         max(minBoardSide, min(width - 12, height - chromeHeight - barsBottom))
     }
@@ -91,9 +88,12 @@ struct GameView: View {
                     boardArea(theme: theme, side: side)
                         .padding(.top, 8)
                     if isDone {
-                        SolvedPanel(theme: theme, greeting: GameViewModel.greeting(), summary: solvedSummary, note: solvedNote,
-                                    techniques: techniques, bottomPadding: barsBottom + 6,
-                                    onAnother: another, onGoodnight: { isGoodnight = true })
+                        // Redrawn each minute, so the greeting follows the clock while the panel stays open.
+                        TimelineView(.everyMinute) { context in
+                            SolvedPanel(theme: theme, greeting: GameViewModel.greeting(at: context.date), summary: solvedSummary,
+                                        note: solvedNote, techniques: techniques, bottomPadding: barsBottom + 6,
+                                        onAnother: another, onGoodnight: { isGoodnight = true })
+                        }
                             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                             .transition(.opacity)
                     } else {
@@ -586,4 +586,13 @@ private struct TimerButton: View {
         .accessibilityLabel(isPaused ? "Resume timer" : "Pause timer")
         .accessibilityValue(showsTimer ? GameView.timeString(clock.seconds) : "")
     }
+}
+
+extension GameView {
+    /// UI tests cannot resize a window, so this argument makes any window use the short-window layout.
+    #if DEBUG
+    private static let forcesScroll = ProcessInfo.processInfo.arguments.contains("-uiTestScrollLayout")
+    #else
+    private static let forcesScroll = false
+    #endif
 }
