@@ -4,6 +4,16 @@ import UIKit
 
 @MainActor
 final class ImportPuzzleViewModelTests: XCTestCase {
+    /// The import screen builds its model once, however often its parent redraws (issue 70).
+    func testLazyBoxBuildsTheModelOnce() {
+        let box = LazyBox<ImportPuzzleViewModel>()
+        var builds = 0
+        let first = box.value { builds += 1; return makeViewModel() }
+        let second = box.value { builds += 1; return makeViewModel() }
+        XCTAssertEqual(builds, 1)
+        XCTAssertTrue(first === second)
+    }
+
     func testConflictsDetectedInRow() {
         let viewModel = makeViewModel()
         viewModel.selectedIndex = 0

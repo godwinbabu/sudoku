@@ -110,30 +110,14 @@ struct SudokuImageDetector {
     /// The best rectangle's corners: top left, top right, bottom right, bottom left (plain points, so
     /// nothing non-Sendable leaves Vision's callback). Nil when there is none.
     private func detectGridCorners(in cgImage: CGImage) async throws -> [CGPoint]? {
-        try await withCheckedThrowingContinuation { continuation in
-            let request = VNDetectRectanglesRequest { request, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                    return
-                }
-                let results = request.results as? [VNRectangleObservation] ?? []
-                guard let best = results.max(by: { $0.confidence < $1.confidence }) else {
-                    continuation.resume(returning: nil)
-                    return
-                }
-                continuation.resume(returning: [best.topLeft, best.topRight, best.bottomRight, best.bottomLeft])
-            }
-            request.maximumObservations = 1
-            request.minimumConfidence = 0.6
-            request.minimumAspectRatio = 0.8
-            request.maximumAspectRatio = 1.2
-            let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-            do {
-                try handler.perform([request])
-            } catch {
-                continuation.resume(throwing: error)
-            }
-        }
+        var request = DetectRectanglesRequest()
+        request.maximumObservations = 1
+        request.minimumConfidence = 0.6
+        request.minimumAspectRatio = 0.8
+        request.maximumAspectRatio = 1.0 // the new API rejects 1.2 (range 0...1); the old one let it through
+        let results = try await ImageRequestHandler(cgImage).perform(request)
+        guard let best = results.max(by: { $0.confidence < $1.confidence }) else { return nil }
+        return [best.topLeft, best.topRight, best.bottomRight, best.bottomLeft].map(\.cgPoint)
     }
 
     /// The box around everything that differs from the page (the median colour of the image's outer
@@ -288,7 +272,7 @@ struct SudokuImageDetector {
         if case .digit(_, unsure: true) = first { unsure = true }
         guard unsure || first == .rejected || (first == .empty && Self.hasInk(inner)) else { return first }
         let padded = Self.padded(inner)
-        for level in [VNRequestTextRecognitionLevel.fast, .accurate] {
+        for level in [RecognizeTextRequest.RecognitionLevel.fast, .accurate] {
             passes.append(try await recognizeDigit(in: padded, level: level, cellSize: cell.size))
             if case .digit(_, unsure: false) = passes.last { break }
         }
@@ -359,56 +343,35 @@ struct SudokuImageDetector {
     }
 
     /// `cellSize` is the whole cell in points, so a padded inner crop is held to the same size limits.
-    private func recognizeDigit(in image: UIImage, level: VNRequestTextRecognitionLevel,
+    private func recognizeDigit(in image: UIImage, level: RecognizeTextRequest.RecognitionLevel,
                                 cellSize: CGSize) async throws -> CellReading {
         guard let cgImage = image.cgImage else { return .empty }
         let imageSize = image.size
-        return try await withCheckedThrowingContinuation { continuation in
-            let request = VNRecognizeTextRequest { request, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                    return
-                }
-                guard let observations = request.results as? [VNRecognizedTextObservation] else {
-                    continuation.resume(returning: .empty)
-                    return
-                }
-                let sorted = observations.sorted { $0.confidence > $1.confidence }
-                guard let bestObservation = sorted.first,
-                      let best = bestObservation.topCandidates(1).first else {
-                    continuation.resume(returning: .empty)
-                    return
-                }
-                let box = bestObservation.boundingBox
-                // A given fills about half the cell; a pencil-mark note about a fifth (issue 98).
-                guard box.height * imageSize.height >= cellSize.height * 0.36 else {
-                    continuation.resume(returning: .empty)
-                    return
-                }
-                // Share of the cell, not of the image: a padded crop is larger, and a thin 1 in it fell under (issue 103).
-                let area = box.width * imageSize.width * box.height * imageSize.height / (cellSize.width * cellSize.height)
-                let centerDistance = abs(box.midX - 0.5) + abs(box.midY - 0.5)
-                // The candidate's own score: the observation's can be high while this read is not.
-                guard area >= 0.06, centerDistance <= 0.5,
-                      let read = Self.reading(text: best.string, confidence: best.confidence) else {
-                    // One central character may be a missed digit ("I" for a thin 1). Longer text ("ll") or
-                    // text near the edge is grid lines or a neighbour's mark.
-                    let central = abs(box.midX - 0.5) <= 0.2 && abs(box.midY - 0.5) <= 0.2
-                    let single = best.string.trimmingCharacters(in: .whitespacesAndNewlines).count == 1
-                    continuation.resume(returning: central && single ? .rejected : .empty)
-                    return
-                }
-                continuation.resume(returning: .digit(read.digit, unsure: read.unsure))
-            }
-            request.recognitionLevel = level
-            request.usesLanguageCorrection = false
-            request.minimumTextHeight = 0.2
-            let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-            do {
-                try handler.perform([request])
-            } catch {
-                continuation.resume(throwing: error)
-            }
+        var request = RecognizeTextRequest()
+        request.recognitionLevel = level
+        request.usesLanguageCorrection = false
+        request.automaticallyDetectsLanguage = false
+        request.recognitionLanguages = [Locale.Language(identifier: "en-US")] // the old request's default
+        request.minimumTextHeightFraction = 0.2
+        let observations = try await ImageRequestHandler(cgImage).perform(request)
+        let sorted = observations.sorted { $0.confidence > $1.confidence }
+        guard let bestObservation = sorted.first,
+              let best = bestObservation.topCandidates(1).first else { return .empty }
+        let box = bestObservation.boundingBox.cgRect
+        // A given fills about half the cell; a pencil-mark note about a fifth (issue 98).
+        guard box.height * imageSize.height >= cellSize.height * 0.36 else { return .empty }
+        // Share of the cell, not of the image: a padded crop is larger, and a thin 1 in it fell under (issue 103).
+        let area = box.width * imageSize.width * box.height * imageSize.height / (cellSize.width * cellSize.height)
+        let centerDistance = abs(box.midX - 0.5) + abs(box.midY - 0.5)
+        // The candidate's own score: the observation's can be high while this read is not.
+        guard area >= 0.06, centerDistance <= 0.5,
+              let read = Self.reading(text: best.string, confidence: best.confidence) else {
+            // One central character may be a missed digit ("I" for a thin 1). Longer text ("ll") or
+            // text near the edge is grid lines or a neighbour's mark.
+            let central = abs(box.midX - 0.5) <= 0.2 && abs(box.midY - 0.5) <= 0.2
+            let single = best.string.trimmingCharacters(in: .whitespacesAndNewlines).count == 1
+            return central && single ? .rejected : .empty
         }
+        return .digit(read.digit, unsure: read.unsure)
     }
 }

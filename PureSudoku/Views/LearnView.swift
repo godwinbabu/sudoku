@@ -4,11 +4,11 @@ import UIKit
 /// The curriculum (CODESPEC 12.5): the Up next card, then every technique in five tiers, each
 /// a grouped list. A plain stack, not a List: List rows add system chevrons, which stay grey at night.
 struct LearnView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenHead(title: "Learn", line: "\(Lesson.techniques.count) techniques in \(LearnTier.allCases.count) tiers")
                 Group {
@@ -34,7 +34,7 @@ struct LearnView: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 24)
-        }
+        }.scrollIndicators(.hidden)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("learnView")
     }
@@ -113,7 +113,7 @@ struct LearnView: View {
 
 /// One lesson (CODESPEC 12.5): a board you step through, then Practise. Pushed, never a sheet.
 struct LessonView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -125,7 +125,7 @@ struct LessonView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            ScrollView(showsIndicators: false) {
+            ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(technique.displayName)
                         .psFont(33, weight: .heavy, design: .serif)
@@ -140,7 +140,7 @@ struct LessonView: View {
                     content.padding(.top, 10)
                 }
                 .padding(.horizontal, 16)
-            }
+            }.scrollIndicators(.hidden)
             if let lesson { footer(lesson) }
         }
         .background(theme.bg.ignoresSafeArea())

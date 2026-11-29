@@ -1,33 +1,16 @@
 import Foundation
-import Combine
+import Observation
 
 /// The Journal's numbers (CODESPEC 3.3): streak, week, and per-level solved, best and typical times.
 @MainActor
-final class StatsViewModel: ObservableObject {
-    @Published private(set) var stats: Stats
-    @Published private(set) var activeGames: [Difficulty: GameState]
-
+@Observable
+final class StatsViewModel {
     private let controller: AppController
-    private var cancellables: Set<AnyCancellable> = []
+    var stats: Stats { controller.stats }
+    var activeGames: [Difficulty: GameState] { controller.activeGames }
 
     init(controller: AppController) {
         self.controller = controller
-        self.stats = controller.stats
-        self.activeGames = controller.activeGames
-
-        controller.$stats
-            .receive(on: RunLoop.main)
-            .sink { [weak self] stats in
-                self?.stats = stats
-            }
-            .store(in: &cancellables)
-
-        controller.$activeGames
-            .receive(on: RunLoop.main)
-            .sink { [weak self] games in
-                self?.activeGames = games
-            }
-            .store(in: &cancellables)
     }
 
     func streak(at date: Date = Date()) -> Int { stats.currentStreak(at: date) }

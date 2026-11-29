@@ -2,14 +2,14 @@ import SwiftUI
 
 /// The game screen (CODESPEC 3.2): header, board, hint slot, four tools and the 1×9 keypad.
 struct GameView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.dismiss) private var dismiss
     @Environment(\.popToRoot) private var popToRoot
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.psPalette) private var basePalette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @StateObject private var viewModel: GameViewModel
+    @State private var viewModel: GameViewModel
     @State private var showsMenu = false
     @State private var isHushed = false
     @State private var pausedForHush = false
@@ -17,11 +17,11 @@ struct GameView: View {
     @State private var isGoodnight = false
     @State private var lessonTechnique: Technique?
     @State private var techniques: [String] = []
-    @StateObject private var drift = DriftController()
+    @State private var drift = DriftController()
     private let difficulty: Difficulty
 
     init(viewModel: GameViewModel, difficulty: Difficulty) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(wrappedValue: viewModel)
         self.difficulty = difficulty
     }
 
@@ -76,13 +76,13 @@ struct GameView: View {
                 // The header, board, tools and keypad must fit one screen (CODESPEC 9): the board,
                 // tools and keys keep a fixed size and show the Large Content Viewer instead.
                 if scrolls {
-                    ScrollView(showsIndicators: false) {
+                    ScrollView {
                         VStack(spacing: 0) {
                             header(theme: theme)
                             boardArea(theme: theme, side: side).padding(.top, 8)
                             hintArea(theme: theme, isDone: isDone, grows: true)
                         }
-                    }
+                    }.scrollIndicators(.hidden)
                     bars(theme: theme)
                         .padding(.horizontal, 12)
                         .padding(.bottom, barsBottom)
@@ -133,17 +133,17 @@ struct GameView: View {
                 updateDrift()
             }
         }
-        .onChangeOf(driftIsActive) { _ in updateDrift() }
-        .onChangeOf(controller.showsFirstNight, perform: firstNightChanged)
+        .onChange(of: driftIsActive) { updateDrift() }
+        .onChange(of: controller.showsFirstNight) { _, shows in firstNightChanged(shows) }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: showsMenu)
         .animation(reduceMotion ? nil : .easeInOut(duration: Self.hushFade), value: isHushed)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: isGoodnight)
         .toolbar(.hidden, for: .navigationBar)
         .statusBarHidden(isHushed || isGoodnight || (theme.isNight && controller.settings.hideStatusBarInGames))
-        .onChangeOf(theme.isNight || isHushed || isGoodnight) { controller.hidesHomeIndicator = $0 }
-        .onChangeOf(isHushed || isGoodnight) {
-            controller.showsBlackout = $0
-            controller.endBlackout = $0 ? { if isGoodnight { popToRoot() } else { endHush() } } : nil
+        .onChange(of: theme.isNight || isHushed || isGoodnight) { _, new in controller.hidesHomeIndicator = new }
+        .onChange(of: isHushed || isGoodnight) { _, new in
+            controller.showsBlackout = new
+            controller.endBlackout = new ? { if isGoodnight { popToRoot() } else { endHush() } } : nil
         }
         .onAppear {
             controller.hidesHomeIndicator = theme.isNight || isHushed || isGoodnight
@@ -159,8 +159,8 @@ struct GameView: View {
             drift.update(active: false)
             controller.driftSteps = 0
         }
-        .onChangeOf(controller.settings) { viewModel.apply(settings: $0) }
-        .onChangeOf(scenePhase) { phase in
+        .onChange(of: controller.settings) { _, new in viewModel.apply(settings: new) }
+        .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 viewModel.resumeFromBackground()
                 updateDrift()
@@ -545,7 +545,7 @@ extension GameView {
 
 /// The header's level name and timer. Only this view observes the clock, so a tick redraws it alone.
 private struct TimerButton: View {
-    @ObservedObject var clock: GameClock
+    var clock: GameClock
     let title: String
     let theme: PSPalette
     let showsTimer: Bool

@@ -18,7 +18,7 @@ Each section ends with the tests it needs. Code comments cite the section number
   - Text that names the device ("this iPhone") says "this iPad" on an iPad. The camera permission text cannot change by device, so it says "this device".
 - Language: Swift 5 or later.
 - UI framework: SwiftUI. Use a small `UIViewRepresentable` bridge only when UIKit is much easier.
-- Minimum iOS version: iOS 16.
+- Minimum iOS version: iOS 18.
 - Architecture: MVVM with three layers:
   - The Sudoku engine holds pure logic that is easy to test.
   - View models hold UI state.
@@ -1124,7 +1124,7 @@ Testing requirements:
   - Stats streak and time tests.
   - Persistence round-trip tests.
   - Solver correctness oracle: run the logical solver step by step over a seeded corpus of puzzles (400 generated puzzles, plus the bundled pre-graded puzzles). Check every elimination and placement against the known solution. Zero failures are allowed.
-  - Hint latency: an XCTest `measure` benchmark for one hint on a hard board. The simulator baseline fails the test on a large regression. Each release also gets a manual check on the oldest supported iPhone (iPhone 8 for iOS 16).
+  - Hint latency: an XCTest `measure` benchmark for one hint on a hard board. The simulator baseline fails the test on a large regression. Each release also gets a manual check on the oldest supported iPhone (iPhone XS for iOS 18).
 - UI tests, core happy paths:
   - Launch, pick Easy, enter a few cells, go back.
   - Launch, pick Hard, toggle Notes mode, add a note, reset.

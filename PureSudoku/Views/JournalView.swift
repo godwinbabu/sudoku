@@ -3,22 +3,22 @@ import SwiftUI
 /// The Journal tab (CODESPEC 3.3): the streak and week, the Solved table, Assists, More
 /// (the settings the design does not place) and About. Every control is drawn from the palette.
 struct JournalView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @StateObject private var viewModel: StatsViewModel
-    @StateObject private var settingsModel: SettingsViewModel
+    private let viewModel: StatsViewModel
+    private let settingsModel: SettingsViewModel
     @State private var confirmsClear = false
 
-    /// The model is an autoclosure: StateObject builds it once, not on every parent redraw (issue 70).
-    init(viewModel: @autoclosure @escaping () -> StatsViewModel, settings: @autoclosure @escaping () -> SettingsViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
-        _settingsModel = StateObject(wrappedValue: settings())
+    /// These view models only read the controller, so a fresh one per redraw costs nothing and holds no state.
+    init(viewModel: StatsViewModel, settings: SettingsViewModel) {
+        self.viewModel = viewModel
+        settingsModel = settings
     }
 
     var body: some View {
         let settings = settingsModel.settings
-        ScrollView(showsIndicators: false) {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenHead(title: "Journal", line: "Nothing here leaves this \(ScreenLayout.deviceName)")
                 Group {
@@ -35,7 +35,7 @@ struct JournalView: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 24)
-        }
+        }.scrollIndicators(.hidden)
         .overlay {
             if confirmsClear {
                 ConfirmPanel(theme: theme, title: "Clear all import photos?",
@@ -288,7 +288,7 @@ struct JournalView: View {
 
 /// The SIL Open Font License texts the bundled fonts require (Resources/Fonts), read from the app bundle.
 struct LicencesView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.dismiss) private var dismiss
 

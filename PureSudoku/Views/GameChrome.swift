@@ -198,7 +198,7 @@ struct SolvedPanel: View {
         VStack(alignment: .leading, spacing: 0) {
             ViewThatFits(in: .vertical) {
                 details
-                ScrollView(showsIndicators: false) { details }
+                ScrollView { details }.scrollIndicators(.hidden)
             }
             .frame(maxHeight: .infinity, alignment: .top)
             PSButtonRow(trailing: false) {

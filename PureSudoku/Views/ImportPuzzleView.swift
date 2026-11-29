@@ -5,18 +5,21 @@ import UIKit
 /// Import (BYOS, CODESPEC 3.4): Source, Reading, then Check the grid. Pushed from Home, never a sheet.
 struct ImportPuzzleView: View {
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @StateObject private var viewModel: ImportPuzzleViewModel
+    @State private var box = LazyBox<ImportPuzzleViewModel>()
+    private let make: () -> ImportPuzzleViewModel
+    private var viewModel: ImportPuzzleViewModel { box.value(make) }
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var showCamera = false
     @State private var showPhotos = false
     let onStart: (ImportedGame) -> Void
 
-    /// The model is an autoclosure: StateObject builds it once, not on every parent redraw (issue 70).
-    init(viewModel: @autoclosure @escaping () -> ImportPuzzleViewModel, onStart: @escaping (ImportedGame) -> Void) {
-        _viewModel = StateObject(wrappedValue: viewModel())
+    /// `make` runs once, on first use, not on every parent redraw (issue 70). `@State` alone would build
+    /// a model on each redraw, and this model reads settings and starts solving when it is built.
+    init(make: @escaping () -> ImportPuzzleViewModel, onStart: @escaping (ImportedGame) -> Void) {
+        self.make = make
         self.onStart = onStart
     }
 
@@ -33,7 +36,7 @@ struct ImportPuzzleView: View {
         .background(theme.bg.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .statusBarHidden(controller.isNight)
-        .onChangeOf(selectedPhoto) { newItem in
+        .onChange(of: selectedPhoto) { _, newItem in
             guard let newItem else { return }
             let token = viewModel.beginPhotoRequest()
             Task {
@@ -57,7 +60,7 @@ struct ImportPuzzleView: View {
             viewModel.discardIfUnused()
         }
         // The first-night screen is drawn from the app root; a system screen would sit above it.
-        .onChangeOf(controller.showsFirstNight) { shows in
+        .onChange(of: controller.showsFirstNight) { _, shows in
             if shows {
                 showCamera = false
                 showPhotos = false
@@ -85,7 +88,7 @@ struct ImportPuzzleView: View {
     // MARK: Source
 
     private var source: some View {
-        ScrollView(showsIndicators: false) {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Import a puzzle")
@@ -131,7 +134,7 @@ struct ImportPuzzleView: View {
                     .padding(.horizontal, 22)
             }
             .padding(.bottom, 24)
-        }
+        }.scrollIndicators(.hidden)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("importSource")
     }
@@ -185,9 +188,9 @@ struct ImportPuzzleView: View {
     private var review: some View {
         VStack(spacing: 0) {
             // Scrolls only when the board and legend don't fit (iPhone SE); the keypad stays put.
-            ScrollView(showsIndicators: false) {
+            ScrollView {
                 reviewBoardAndLegend
-            }
+            }.scrollIndicators(.hidden)
             NumberPadView(theme: theme, keyHeight: 52) { viewModel.setDigit($0) }
                 .padding(.horizontal, 8)
                 .padding(.top, 8)
@@ -294,8 +297,7 @@ struct ImportPuzzleView: View {
     private func legendLine<Swatch: View>(bold: String, rest: String, @ViewBuilder swatch: () -> Swatch) -> some View {
         HStack(alignment: .top, spacing: 10) {
             swatch().accessibilityHidden(true)
-            // foregroundColor: Text's own foregroundStyle, which keeps `+` working, needs iOS 17.
-            (Text(bold).fontWeight(.semibold).foregroundColor(theme.ink) + Text(" " + rest))
+            (Text(bold).fontWeight(.semibold).foregroundStyle(theme.ink) + Text(" " + rest))
                 .psFont(14).lineSpacing(2).foregroundStyle(theme.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -386,5 +388,16 @@ private struct GridPhoto: View {
                 path.addLine(to: lerp(topRight, bottomRight, t))
             }
         }
+    }
+}
+
+/// Builds a model the first time it is asked for and keeps it. Held in `@State`, so it lives as long as the view.
+final class LazyBox<Model> {
+    private var model: Model?
+    func value(_ make: () -> Model) -> Model {
+        if let model { return model }
+        let made = make()
+        model = made
+        return made
     }
 }

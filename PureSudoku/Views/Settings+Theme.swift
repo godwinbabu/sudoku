@@ -23,7 +23,18 @@ extension Settings {
     }
 }
 
+/// UIKit's accessibility flags are not observable. `AppController.refreshLook()` bumps `value` when they
+/// change, and `Settings.raisesContrast` reads it, so every view that builds a palette redraws.
+@MainActor @Observable
+final class AccessibilityRevision {
+    static let shared = AccessibilityRevision()
+    var value = 0
+}
+
 extension Settings {
     /// Increase Contrast or Bold Text is on: raise the contrast floors (CODESPEC 9).
-    @MainActor static var raisesContrast: Bool { UIAccessibility.isDarkerSystemColorsEnabled || UIAccessibility.isBoldTextEnabled }
+    @MainActor static var raisesContrast: Bool {
+        _ = AccessibilityRevision.shared.value
+        return UIAccessibility.isDarkerSystemColorsEnabled || UIAccessibility.isBoldTextEnabled
+    }
 }

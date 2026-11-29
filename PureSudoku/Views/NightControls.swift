@@ -86,10 +86,10 @@ struct PSToggle: View {
     }
 }
 
-/// VoiceOver reads a switch, not a plain button (the trait is iOS 17+; the app targets iOS 16).
+/// VoiceOver reads a switch, not a plain button (the toggle trait).
 private struct ToggleTrait: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 17, *) { content.accessibilityAddTraits(.isToggle) } else { content }
+        content.accessibilityAddTraits(.isToggle)
     }
 }
 
@@ -256,7 +256,7 @@ struct CalibrateView: View {
     var onCancel: (() -> Void)?
     let onUse: (Double) -> Void
     @State private var pick: Double?
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
