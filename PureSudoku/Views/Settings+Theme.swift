@@ -23,7 +23,7 @@ extension Settings {
     }
 }
 
-/// UIKit's accessibility flags are not observable. `AppController.refreshLook()` bumps `revision` when they
+/// UIKit's accessibility flags are not observable. `AppController.refreshLook()` bumps `value` when they
 /// change, and `Settings.raisesContrast` reads it, so every view that builds a palette redraws.
 @MainActor @Observable
 final class AccessibilityRevision {

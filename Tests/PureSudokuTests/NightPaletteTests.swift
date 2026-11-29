@@ -16,7 +16,9 @@ final class NightPaletteTests: XCTestCase {
         withObservationTracking {
             _ = Settings.default.palette(isNight: true)
         } onChange: { fired.value = true }
-        AppController().refreshLook()
+        let (controller, dir) = makeTestController()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        controller.refreshLook()
         XCTAssertTrue(fired.value)
     }
 
