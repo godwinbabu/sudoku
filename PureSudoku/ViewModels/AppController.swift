@@ -426,7 +426,10 @@ final class AppController {
     }
     private var lookRefreshes = 0
     /// Night after dark, the system style and the accessibility traits change outside the model: re-read `look`.
-    func refreshLook() { lookRefreshes &+= 1 }
+    func refreshLook() {
+        lookRefreshes &+= 1
+        AccessibilityRevision.shared.value &+= 1
+    }
     /// Only Night brings the bedtime behaviour; Dark is an ordinary theme.
     var isNight: Bool { look == .night }
     var palette: PSPalette { settings.palette(look: look) }
