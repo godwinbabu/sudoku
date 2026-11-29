@@ -50,8 +50,8 @@ extension PureSudokuUITests {
         XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 3), .completed, "a tap beside the column wakes Hush")
     }
 
-    /// On a wide iPad window, a confirmation's dim layer reaches the window edge; a tap there cancels it.
-    func testConfirmationDimCoversTheWholeWindow() throws {
+    /// On a wide iPad window, a tap on the dim layer beside the column cancels the confirmation.
+    func testConfirmationDimBesideColumnCancels() throws {
         try XCTSkipUnless(isPad, "wide windows only")
         XCUIDevice.shared.orientation = .landscapeLeft
         addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
@@ -66,6 +66,28 @@ extension PureSudokuUITests {
         window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: dialog)
         XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 3), .completed, "a tap beside the column cancels")
+    }
+
+    /// In the short-window layout (forced, since a test cannot resize the window) a hint stays reachable by
+    /// scrolling the top part, and the keypad does not move (CODESPEC 3.2).
+    func testHintStaysReachableInScrollLayout() {
+        let app = launchApp(["-uiTestScrollLayout"])
+        startLevel("easy", in: app)
+        let keypad = app.buttons["number_9"]
+        XCTAssertTrue(keypad.waitForExistence(timeout: 3))
+        let before = keypad.frame
+        app.buttons["tool_hint"].tap()
+        XCTAssertTrue(element("hintPanel", in: app).waitForExistence(timeout: 3))
+        let next = app.buttons["hint_next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 2))
+        let edge = (min(app.frame.maxX, app.frame.midX + 360) - 4) / app.frame.width
+        for _ in 0..<8 where !next.isHittable {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: edge, dy: 0.55))
+            from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: edge, dy: 0.25)))
+        }
+        XCTAssertTrue(next.isHittable, "the hint's action can be reached")
+        XCTAssertEqual(keypad.frame, before, "the keypad stays where it was")
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(keypad.frame))
     }
 
     /// The keypad is in the window, 44 pt tall or more, and no wider than the column.

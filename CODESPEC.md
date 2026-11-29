@@ -314,7 +314,7 @@ The SwiftUI view is `GameView`. From top to bottom:
    - In the middle, the level (Bricolage 21, 800) and the timer (15 pt, ink2). A tap on the timer pauses the game.
    - A glass capsule that holds the moon (opens the Night sheet, Section 11.7) and More.
 2. Board, 8 pt below the row:
-   - Its width is the screen width minus 12 pt (6 pt from each edge). It is smaller only on a screen too short for it, down to 120 pt. Below that, the header, board and hint slot scroll, and the tool bar and keypad stay at the bottom. On wider windows it grows until the column is full (Section 0), so at most 828 pt. At 390 pt it is 378 pt wide with 42 pt cells.
+   - Its width is the screen width minus 12 pt (6 pt from each edge). It is smaller only on a screen too short for it, down to 120 pt. Below that, the header, board and hint slot scroll, and the tool bar and keypad stay at the bottom. There the hint card takes the height it needs. On wider windows it grows until the column is full (Section 0), so at most 828 pt. At 390 pt it is 378 pt wide with 42 pt cells.
    - Cells sit on surface with 12 pt corners and a 1 pt edge outline. Line separates cells and lineMajor separates boxes. There is no outer frame.
    - Line widths follow Clarity (Section 11.3). Cell states are in Section 7.3.
 3. Hint slot (170 pt, 10 pt below the board):

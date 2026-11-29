@@ -51,8 +51,11 @@ struct GameView: View {
 
     /// True when the window is too short for the board at its floor, so the top part scrolls.
     static func scrolls(height: CGFloat, barsBottom: CGFloat) -> Bool {
-        height - chromeHeight - barsBottom < minBoardSide
+        forcesScroll || height - chromeHeight - barsBottom < minBoardSide
     }
+
+    /// UI tests cannot resize a window, so this argument makes any window use the short-window layout.
+    private static let forcesScroll = ProcessInfo.processInfo.arguments.contains("-uiTestScrollLayout")
 
     static func boardSide(width: CGFloat, height: CGFloat, barsBottom: CGFloat) -> CGFloat {
         max(minBoardSide, min(width - 12, height - chromeHeight - barsBottom))

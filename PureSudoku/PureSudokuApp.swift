@@ -70,7 +70,6 @@ struct RootView: View {
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsBlackout) // the sides fade with the column
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: controller.showsNightSheet)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: controller.sideDim)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsFirstNight)
         .environmentObject(controller)
         .environment(\.psPalette, controller.palette)
