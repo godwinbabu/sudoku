@@ -59,7 +59,7 @@ extension PureSudokuUITests {
         startLevel("easy", in: app)
         XCTAssertTrue(element("gameView", in: app).waitForExistence(timeout: 3))
         let window = app.windows.firstMatch
-        try XCTSkipUnless(window.frame.width > 900, "no side strip when the window is not wider than the column")
+        try XCTSkipUnless(window.frame.width > 840 + 2 * 44, "no side strip wide enough for the probe")
         let probe = element("sideProbe", in: app)
         XCTAssertTrue(probe.waitForExistence(timeout: 2))
         XCTAssertLessThan(probe.frame.maxX, (window.frame.width - 840) / 2, "the probe sits beside the column")

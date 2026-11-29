@@ -89,8 +89,8 @@ struct GameView: View {
                         .padding(.top, 8)
                     if isDone {
                         // Redrawn each minute, so the greeting follows the clock while the panel stays open.
-                        TimelineView(.everyMinute) { context in
-                            SolvedPanel(theme: theme, greeting: GameViewModel.greeting(at: context.date), summary: solvedSummary,
+                        ClockReader { now in
+                            SolvedPanel(theme: theme, greeting: GameViewModel.greeting(at: now), summary: solvedSummary,
                                         note: solvedNote, techniques: techniques, bottomPadding: barsBottom + 6,
                                         onAnother: another, onGoodnight: { isGoodnight = true })
                         }

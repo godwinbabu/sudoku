@@ -65,7 +65,7 @@ struct JournalView: View {
     /// at night; a plain ring for a day without a solve. Shape, not hue, carries it.
     /// Redrawn each minute, so the streak and week move on at 4 am while the Journal is open.
     private var streak: some View {
-        TimelineView(.everyMinute) { context in streakCard(at: context.date) }
+        ClockReader { now in streakCard(at: now) }
     }
 
     private func streakCard(at now: Date) -> some View {

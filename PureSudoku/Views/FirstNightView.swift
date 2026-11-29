@@ -62,9 +62,9 @@ struct FirstNightView: View {
                 .foregroundStyle(theme.accent)
                 .accessibilityHidden(true)
             // Redrawn each minute, so the greeting follows the clock while the screen stays open.
-            TimelineView(.everyMinute) { context in
+            ClockReader { now in
                 Text(done ? "Glow set to \(Int(controller.settings.glow))%."
-                          : Self.greeting(hour: Calendar.current.component(.hour, from: context.date)))
+                          : Self.greeting(hour: Calendar.current.component(.hour, from: now)))
                     .psFont(36, weight: .medium, design: .serif)
                     .foregroundStyle(theme.ink)
                     .padding(.top, 22)

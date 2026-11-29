@@ -52,6 +52,7 @@
 		00000000000000000000005C /* SudokuGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000027 /* SudokuGridView.swift */; };
 		00000000000000000000005D /* NumberPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000028 /* NumberPadView.swift */; };
 		0000000000000000000000E7 /* GameChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000E6 /* GameChrome.swift */; };
+		0000000000000000000009FF /* ClockReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000009FE /* ClockReader.swift */; };
 		000000000000000000000060 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000011 /* Assets.xcassets */; };
 		000000000000000000000062 /* Media in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002C /* Media */; };
 		000000000000000000000711 /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000710 /* Fonts */; };
@@ -178,6 +179,7 @@
 		000000000000000000000027 /* SudokuGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SudokuGridView.swift; sourceTree = "<group>"; };
 		000000000000000000000028 /* NumberPadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberPadView.swift; sourceTree = "<group>"; };
 		0000000000000000000000E6 /* GameChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameChrome.swift; sourceTree = "<group>"; };
+		0000000000000000000009FE /* ClockReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockReader.swift; sourceTree = "<group>"; };
 		00000000000000000000002C /* Media */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Media; sourceTree = "<group>"; };
 		000000000000000000000710 /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Fonts; sourceTree = "<group>"; };
 		00000000000000000000002D /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
@@ -374,6 +376,7 @@
 				000000000000000000000027 /* SudokuGridView.swift */,
 				000000000000000000000028 /* NumberPadView.swift */,
 				0000000000000000000000E6 /* GameChrome.swift */,
+				0000000000000000000009FE /* ClockReader.swift */,
 				0000000000000000000000FA /* FirstNightView.swift */,
 				0000000000000000000000F6 /* NightSheetView.swift */,
 				0000000000000000000000F4 /* NightControls.swift */,
@@ -715,6 +718,7 @@
 				00000000000000000000005C /* SudokuGridView.swift in Sources */,
 				00000000000000000000005D /* NumberPadView.swift in Sources */,
 				0000000000000000000000E7 /* GameChrome.swift in Sources */,
+				0000000000000000000009FF /* ClockReader.swift in Sources */,
 				00000000000000000000009C /* ImportPuzzleView.swift in Sources */,
 				00000000000000000000009D /* ImagePicker.swift in Sources */,
 				0000000000000000000009FB /* ScreenLayout.swift in Sources */,
