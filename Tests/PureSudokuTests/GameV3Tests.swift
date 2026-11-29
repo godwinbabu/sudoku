@@ -46,6 +46,34 @@ extension GameV3Tests {
     }
 }
 
+// Window sizes and device wording (CODESPEC 0).
+extension GameV3Tests {
+    func testBoardStaysSquareInTheColumnOnWideWindows() {
+        // iPad Pro 13 portrait and landscape, iPad mini landscape, Slide Over: the column caps the width.
+        for (window, height) in [(1032.0, 1300.0), (1376.0, 960.0), (1133.0, 740.0), (320.0, 700.0)] {
+            let width = min(window, ScreenLayout.maxContentWidth)
+            let side = GameView.boardSide(width: width, height: height, barsBottom: 0)
+            XCTAssertLessThanOrEqual(side, ScreenLayout.maxContentWidth - 12, "\(window)")
+            XCTAssertLessThanOrEqual(side + GameView.chromeHeight, height, "\(window)×\(height)")
+        }
+    }
+
+    func testBoardFloorsAtMinimumOnShortWindows() {
+        // A 420 pt tall Stage Manager window: the board stops at its floor and GameView scrolls the rest.
+        XCTAssertEqual(GameView.boardSide(width: 600, height: 420, barsBottom: 0), GameView.minBoardSide)
+        XCTAssertTrue(GameView.scrolls(height: 420, barsBottom: 0))
+        XCTAssertFalse(GameView.scrolls(height: 756, barsBottom: -6), "an iPhone never scrolls")
+        XCTAssertFalse(GameView.scrolls(height: 484, barsBottom: 0), "exactly the floor fits")
+    }
+
+    func testDeviceWording() {
+        XCTAssertEqual(ScreenLayout.deviceName(model: "iPhone"), "iPhone")
+        XCTAssertEqual(ScreenLayout.deviceName(model: "iPad"), "iPad")
+        XCTAssertEqual(ScreenLayout.deviceNoun(model: "iPhone"), "the phone")
+        XCTAssertEqual(ScreenLayout.deviceNoun(model: "iPad"), "the iPad")
+    }
+}
+
 // Generated notes and the More menu's cell actions.
 extension GameV3Tests {
     /// Fill all notes keeps the player's notes; Clear generated notes removes only what Fill added, and a

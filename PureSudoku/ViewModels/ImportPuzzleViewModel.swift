@@ -1,8 +1,10 @@
 import Foundation
+import Observation
 import UIKit
 
 @MainActor
-final class ImportPuzzleViewModel: ObservableObject {
+@Observable
+final class ImportPuzzleViewModel {
     enum SolvableState: Equatable {
         case unknown
         case solvable
@@ -14,24 +16,24 @@ final class ImportPuzzleViewModel: ObservableObject {
         case source, reading, review
     }
 
-    @Published private(set) var gridValues: [Int?]
-    @Published private(set) var conflictIndices: Set<Int> = []
-    @Published private(set) var solvableState: SolvableState = .unknown
+    private(set) var gridValues: [Int?]
+    private(set) var conflictIndices: Set<Int> = []
+    private(set) var solvableState: SolvableState = .unknown
     /// The grid has at least two solutions: a note, not a block (CODESPEC 2.1 allows such imports).
-    @Published private(set) var hasMultipleSolutions = false
-    @Published var selectedIndex: Int?
-    @Published private(set) var image: UIImage?
-    @Published private(set) var imageID: String?
-    @Published private(set) var detectionMessage: String?
-    @Published private(set) var isDetecting: Bool = false
+    private(set) var hasMultipleSolutions = false
+    var selectedIndex: Int?
+    private(set) var image: UIImage?
+    private(set) var imageID: String?
+    private(set) var detectionMessage: String?
+    private(set) var isDetecting: Bool = false
     /// Read digits the detector was unsure of; confirmed by tapping or fixing the cell.
-    @Published private(set) var unsureIndices: Set<Int> = []
-    @Published private(set) var readProgress: SudokuImageDetector.ReadProgress?
-    @Published private(set) var isEnteringByHand = false
+    private(set) var unsureIndices: Set<Int> = []
+    private(set) var readProgress: SudokuImageDetector.ReadProgress?
+    private(set) var isEnteringByHand = false
     /// Why the last paste failed, shown on Source.
-    @Published private(set) var pasteMessage: String?
+    private(set) var pasteMessage: String?
     /// True while Start builds the game off the main thread; Start stays disabled meanwhile.
-    @Published private(set) var isStarting = false
+    private(set) var isStarting = false
 
     /// The grid string's solution count, stopping at 2; runs off the main actor.
     private let countSolutions: @Sendable (String) async -> Int
@@ -40,11 +42,11 @@ final class ImportPuzzleViewModel: ObservableObject {
     private let createGame: @MainActor (String, String?, @escaping @MainActor () -> Bool) async -> ImportedGame?
     private let saveImage: (UIImage) async -> String?
     private let deleteImage: (String) -> Void
-    private var solveTask: Task<Void, Never>?
+    @ObservationIgnored private var solveTask: Task<Void, Never>?
     /// Bumped by every new photo request and every manual edit; results for older tokens are dropped.
-    private var requestToken = 0
-    private var detectionTask: Task<Void, Never>?
-    private var didStartGame = false
+    @ObservationIgnored private var requestToken = 0
+    @ObservationIgnored private var detectionTask: Task<Void, Never>?
+    @ObservationIgnored private var didStartGame = false
 
     let cellIDs: [UUID]
     private let idToIndex: [UUID: Int]

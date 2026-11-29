@@ -4,15 +4,15 @@ import SwiftUI
 /// The tab bar is drawn by the app, not the system, so it stays dark at night. It belongs to each
 /// tab's root screen, so anything pushed (a game, a lesson, Display & Night) covers it.
 struct MainMenuView: View {
-    @EnvironmentObject private var controller: AppController
-    @StateObject private var viewModel: MainMenuViewModel
+    @Environment(AppController.self) private var controller
+    private let viewModel: MainMenuViewModel
     @State private var tab = AppTab.play
     /// Set by the tab bar's import button on Learn or Journal: Play opens the import flow when it shows.
     @State private var wantsImport = false
 
-    /// The model is an autoclosure: StateObject builds it once, not on every parent redraw (issue 70).
-    init(viewModel: @autoclosure @escaping () -> MainMenuViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
+    /// These view models only read the controller, so a fresh one per redraw costs nothing and holds no state.
+    init(viewModel: MainMenuViewModel) {
+        self.viewModel = viewModel
     }
 
     var body: some View {
@@ -61,8 +61,8 @@ private struct RootStack<Root: View>: View {
 
 /// Play: Home, games and the import flow.
 private struct PlayTab: View {
-    @EnvironmentObject private var controller: AppController
-    @ObservedObject var viewModel: MainMenuViewModel
+    @Environment(AppController.self) private var controller
+    var viewModel: MainMenuViewModel
     @Binding var tab: AppTab
     @Binding var wantsImport: Bool
     @State private var path = NavigationPath()
@@ -86,14 +86,14 @@ private struct PlayTab: View {
                     }
                 }
                 .navigationDestination(for: ImportRoute.self) { _ in
-                    ImportPuzzleView(viewModel: ImportPuzzleViewModel(controller: controller)) { imported in
+                    ImportPuzzleView(make: { ImportPuzzleViewModel(controller: controller) }) { imported in
                         if !path.isEmpty { path.removeLast() }
                         openImportedGame(imported)
                     }
                 }
         }
         .environment(\.popToRoot) { path = NavigationPath() }
-        .onChangeOf(path.count) { dropRoutes(deeperThan: $0) }
+        .onChange(of: path.count) { _, new in dropRoutes(deeperThan: new) }
         .onAppear {
             guard wantsImport else { return }
             wantsImport = false
@@ -256,7 +256,7 @@ struct ScreenHead: View {
 
 /// The moon on round glass: opens the Night sheet from any screen.
 struct NightButton: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
 
     var body: some View {
@@ -268,7 +268,7 @@ struct NightButton: View {
 }
 
 private struct TabBarModifier: ViewModifier {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Binding var tab: AppTab
     let onImport: () -> Void

@@ -4,15 +4,15 @@ import SwiftUI
 /// the app, not a system sheet, so it never renders light at night. Changing Appearance re-themes it
 /// at once, and the screen behind repaints live.
 struct NightSheetView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @StateObject private var viewModel: SettingsViewModel
+    private let viewModel: SettingsViewModel
     @State private var calibrating = false
 
-    /// The model is an autoclosure: StateObject builds it once, not on every parent redraw (issue 70).
-    init(viewModel: @autoclosure @escaping () -> SettingsViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
+    /// These view models only read the controller, so a fresh one per redraw costs nothing and holds no state.
+    init(viewModel: SettingsViewModel) {
+        self.viewModel = viewModel
     }
 
     var body: some View {
@@ -26,7 +26,7 @@ struct NightSheetView: View {
                 // The side padding sits inside the scroll view, so a drag anywhere across the panel scrolls it.
                 ViewThatFits(in: .vertical) {
                     panel(settings).padding([.horizontal, .bottom], 16)
-                    ScrollView(showsIndicators: false) { panel(settings).padding([.horizontal, .bottom], 16) }
+                    ScrollView { panel(settings).padding([.horizontal, .bottom], 16) }.scrollIndicators(.hidden)
                 }
             }
             .padding(.top, 8)
@@ -42,6 +42,7 @@ struct NightSheetView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: calibrating)
             // The backdrop always shows above the panel, so a tap there can close it.
             .padding(.top, 56)
+            .psColumn() // the backdrop above spans the whole window; the panel stays in the column
         }
         // The system status bar is white in dark mode, brighter than any ink.
         .statusBarHidden(theme.isNight)
@@ -217,12 +218,13 @@ struct NightSheetView: View {
 /// Night after dark's hours: tonight's sun times, or the fixed hours with − / + (15 min steps), and the
 /// switch between the two. Location is used only from here, and only when chosen (CODESPEC 7.1).
 private struct AfterDarkHours: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     let theme: PSPalette
     let settings: Settings
-    @ObservedObject var viewModel: SettingsViewModel
+    var viewModel: SettingsViewModel
 
     var body: some View {
+        let _ = controller.look // the scheduler is not observable: its location and permission changes arrive through refreshLook()
         let scheduler = controller.afterDark
         let tonight = settings.useLocationForAfterDark ? scheduler.tonight() : nil
         VStack(alignment: .leading, spacing: 8) {
@@ -254,7 +256,10 @@ private struct AfterDarkHours: View {
     }
 
     private func note(hasSun: Bool, denied: Bool) -> String {
-        if hasSun { return "Worked out on this iPhone from your rough location and the date. Nothing leaves the phone." }
+        if hasSun {
+            return "Worked out on this \(ScreenLayout.deviceName) from your rough location and the date. "
+                + "Nothing leaves \(ScreenLayout.deviceNoun)."
+        }
         if settings.useLocationForAfterDark && denied {
             return "Location is off for Sudoku Masters in iOS Settings, so fixed hours are used."
         }

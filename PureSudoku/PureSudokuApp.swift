@@ -2,18 +2,18 @@ import SwiftUI
 
 @main
 struct PureSudokuApp: App {
-    @StateObject private var controller = AppController()
+    @State private var controller = AppController()
 
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environmentObject(controller)
+                .environment(controller)
         }
     }
 }
 
 struct RootView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -21,13 +21,14 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            MainMenuView(viewModel: MainMenuViewModel(controller: controller))
+            // One column on wide windows (iPad); the palette fills the rest (CODESPEC 0).
+            MainMenuView(viewModel: MainMenuViewModel(controller: controller)).psColumn()
             // Custom panels over every screen, never system sheets, so nothing renders light at night.
             if controller.showsNightSheet {
                 NightSheetView(viewModel: SettingsViewModel(controller: controller)).transition(.opacity).zIndex(1)
             }
             if controller.showsFirstNight {
-                FirstNightView().transition(.opacity).zIndex(2)
+                FirstNightView().psColumn().transition(.opacity).zIndex(2)
             }
         }
         // In the strip updateDisplay reserves just below the safe area, so it never covers a control. No fill:
@@ -53,30 +54,45 @@ struct RootView: View {
                 .allowsHitTesting(false)
             }
         }
+        // Pure black beside the column while Hush, Goodnight or the first-night screen shows.
+        .background {
+            if controller.showsBlackout {
+                Color.black.ignoresSafeArea().contentShape(Rectangle()).onTapGesture { controller.endBlackout?() }
+            } else {
+                (controller.showsFirstNight ? Color.black : controller.palette.bg).ignoresSafeArea()
+                    .overlay {
+                        if controller.sideDim > 0 {
+                            Color.black.opacity(controller.sideDim).ignoresSafeArea().contentShape(Rectangle())
+                                .onTapGesture { controller.dismissSideDim?() }
+                        }
+                    }
+            }
+        }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsBlackout) // the sides fade with the column
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: controller.showsNightSheet)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: controller.showsFirstNight)
-        .environmentObject(controller)
+        .environment(controller)
         .environment(\.psPalette, controller.palette)
         .environment(\.psType, PSType(controller.settings.clarity))
         .preferredColorScheme(controller.preferredColorScheme)
         .persistentSystemOverlays(controller.hidesHomeIndicator || controller.showsFirstNight ? .hidden : .automatic)
-        .onChangeOf(scenePhase) { _ in
-            controller.objectWillChange.send() // Night after dark (and an unadopted system style) may have changed while away
+        .onChange(of: scenePhase) {
+            controller.refreshLook() // Night after dark (and an unadopted system style) may have changed while away
             updateDisplay()
         }
-        .onChangeOf(controller.settings) { _ in updateDisplay() }
-        // Night after dark can flip on any redraw (e.g. an autosave); before adoption the system style can change too.
+        .onChange(of: controller.settings) { updateDisplay() }
+        // Night after dark flips when the scheduler fires (refreshLook); before adoption the system style can change too.
         // The look, not isNight: Day ↔ Dark keeps isNight false but changes the UIKit colours.
-        .onChangeOf(controller.look) { _ in updateDisplay() }
-        .onChangeOf(controller.driftSteps) { _ in updateDisplay() }
-        .onChangeOf(controller.isCalibrating) { _ in updateDisplay() }
-        .onChangeOf(colorScheme) { _ in controller.objectWillChange.send() }
+        .onChange(of: controller.look) { updateDisplay() }
+        .onChange(of: controller.driftSteps) { updateDisplay() }
+        .onChange(of: controller.isCalibrating) { updateDisplay() }
+        .onChange(of: colorScheme) { controller.refreshLook() }
         .onAppear(perform: updateDisplay)
         // Delivered on the main run loop: this closure is main-actor code (Swift 6 traps off it).
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.darkerSystemColorsStatusDidChangeNotification)
             .merge(with: NotificationCenter.default.publisher(for: UIAccessibility.boldTextStatusDidChangeNotification))
             .receive(on: RunLoop.main)) { _ in
-            controller.objectWillChange.send() // Increase Contrast or Bold Text raises the Night floor (CODESPEC 9)
+            controller.refreshLook() // Increase Contrast or Bold Text raises the Night floor (CODESPEC 9)
             updateDisplay()
         }
     }

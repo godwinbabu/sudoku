@@ -2,14 +2,14 @@ import SwiftUI
 
 /// The game screen (CODESPEC 3.2): header, board, hint slot, four tools and the 1×9 keypad.
 struct GameView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.dismiss) private var dismiss
     @Environment(\.popToRoot) private var popToRoot
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.psPalette) private var basePalette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @StateObject private var viewModel: GameViewModel
+    @State private var viewModel: GameViewModel
     @State private var showsMenu = false
     @State private var isHushed = false
     @State private var pausedForHush = false
@@ -17,11 +17,11 @@ struct GameView: View {
     @State private var isGoodnight = false
     @State private var lessonTechnique: Technique?
     @State private var techniques: [String] = []
-    @StateObject private var drift = DriftController()
+    @State private var drift = DriftController()
     private let difficulty: Difficulty
 
     init(viewModel: GameViewModel, difficulty: Difficulty) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(wrappedValue: viewModel)
         self.difficulty = difficulty
     }
 
@@ -47,8 +47,18 @@ struct GameView: View {
 
     /// The board's side: screen width − 12, smaller only when the screen is too short for the board, the
     /// hint slot and the bars together (CODESPEC 3.2), so the keypad always stays on screen.
+    static let minBoardSide: CGFloat = 120
+
+    /// True when the window is too short for the board at its floor, so the top part scrolls.
+    static func scrolls(height: CGFloat, barsBottom: CGFloat) -> Bool {
+        forcesScroll || height - chromeHeight - barsBottom < minBoardSide
+    }
+
+    /// UI tests cannot resize a window, so this argument makes any window use the short-window layout.
+    private static let forcesScroll = ProcessInfo.processInfo.arguments.contains("-uiTestScrollLayout")
+
     static func boardSide(width: CGFloat, height: CGFloat, barsBottom: CGFloat) -> CGFloat {
-        max(120, min(width - 12, height - chromeHeight - barsBottom))
+        max(minBoardSide, min(width - 12, height - chromeHeight - barsBottom))
     }
 
     var body: some View {
@@ -60,37 +70,39 @@ struct GameView: View {
             let barsBottom = controller.settings.showBuildNumber ? max(0, 28 - geometry.safeAreaInsets.bottom)
                 : 28 - geometry.safeAreaInsets.bottom
             let side = Self.boardSide(width: geometry.size.width, height: geometry.size.height, barsBottom: barsBottom)
+            // Too short for the 120 pt board floor: the header, board and hint scroll; the bars stay put.
+            let scrolls = !isDone && Self.scrolls(height: geometry.size.height, barsBottom: barsBottom)
             VStack(spacing: 0) {
                 // The header, board, tools and keypad must fit one screen (CODESPEC 9): the board,
                 // tools and keys keep a fixed size and show the Large Content Viewer instead.
-                header(theme: theme)
-                boardArea(theme: theme, side: side)
-                    .padding(.top, 8)
-                if isDone {
-                    SolvedPanel(theme: theme, greeting: GameViewModel.greeting(), summary: solvedSummary, note: solvedNote,
-                                techniques: techniques, bottomPadding: barsBottom + 6,
-                                onAnother: another, onGoodnight: { isGoodnight = true })
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .transition(.opacity)
+                if scrolls {
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            header(theme: theme)
+                            boardArea(theme: theme, side: side).padding(.top, 8)
+                            hintArea(theme: theme, isDone: isDone, grows: true)
+                        }
+                    }.scrollIndicators(.hidden)
+                    bars(theme: theme)
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, barsBottom)
                 } else {
-                // The hint card fills this slot; the tools and keypad below keep their place.
-                Group {
-                    if let coach = viewModel.coach, !isDone {
-                        coachCard(coach, theme: theme)
-                    } else if let session = viewModel.hint, !isDone {
-                        hintCard(session, theme: theme)
+                    header(theme: theme)
+                    boardArea(theme: theme, side: side)
+                        .padding(.top, 8)
+                    if isDone {
+                        SolvedPanel(theme: theme, greeting: GameViewModel.greeting(), summary: solvedSummary, note: solvedNote,
+                                    techniques: techniques, bottomPadding: barsBottom + 6,
+                                    onAnother: another, onGoodnight: { isGoodnight = true })
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                            .transition(.opacity)
                     } else {
-                        hintSlot(theme: theme)
+                        hintArea(theme: theme, isDone: isDone)
+                        Spacer(minLength: 8)
+                        bars(theme: theme)
+                            .padding(.horizontal, 12)
+                            .padding(.bottom, barsBottom)
                     }
-                }
-                // At accessibility sizes the slot also takes the free room above the tools.
-                .frame(minHeight: Self.hintSlotHeight, maxHeight: dynamicTypeSize.isAccessibilitySize ? .infinity : Self.hintSlotHeight)
-                .padding(.top, 10)
-                .padding(.horizontal, 16)
-                Spacer(minLength: 8)
-                bars(theme: theme)
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, barsBottom)
                 }
             }
             .animation(reduceMotion ? .easeInOut(duration: 0.15) : .easeInOut(duration: 0.6), value: isDone)
@@ -121,15 +133,18 @@ struct GameView: View {
                 updateDrift()
             }
         }
-        .onChangeOf(driftIsActive) { _ in updateDrift() }
-        .onChangeOf(controller.showsFirstNight, perform: firstNightChanged)
+        .onChange(of: driftIsActive) { updateDrift() }
+        .onChange(of: controller.showsFirstNight) { _, shows in firstNightChanged(shows) }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: showsMenu)
         .animation(reduceMotion ? nil : .easeInOut(duration: Self.hushFade), value: isHushed)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: isGoodnight)
         .toolbar(.hidden, for: .navigationBar)
         .statusBarHidden(isHushed || isGoodnight || (theme.isNight && controller.settings.hideStatusBarInGames))
-        .onChangeOf(theme.isNight || isHushed || isGoodnight) { controller.hidesHomeIndicator = $0 }
-        .onChangeOf(isHushed || isGoodnight) { controller.showsBlackout = $0 }
+        .onChange(of: theme.isNight || isHushed || isGoodnight) { _, new in controller.hidesHomeIndicator = new }
+        .onChange(of: isHushed || isGoodnight) { _, new in
+            controller.showsBlackout = new
+            controller.endBlackout = new ? { if isGoodnight { popToRoot() } else { endHush() } } : nil
+        }
         .onAppear {
             controller.hidesHomeIndicator = theme.isNight || isHushed || isGoodnight
             viewModel.apply(settings: controller.settings)
@@ -139,12 +154,13 @@ struct GameView: View {
         .onDisappear {
             controller.hidesHomeIndicator = false
             controller.showsBlackout = false
+            controller.endBlackout = nil
             viewModel.handleSceneDidDisappear()
             drift.update(active: false)
             controller.driftSteps = 0
         }
-        .onChangeOf(controller.settings) { viewModel.apply(settings: $0) }
-        .onChangeOf(scenePhase) { phase in
+        .onChange(of: controller.settings) { _, new in viewModel.apply(settings: new) }
+        .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 viewModel.resumeFromBackground()
                 updateDrift()
@@ -461,6 +477,24 @@ struct GameView: View {
 // MARK: - Tool bar and keypad
 
 extension GameView {
+    /// The hint card's slot. `grows`: in the scrolling layout the card takes the height it needs. It fills the slot; the tools and keypad below keep their place.
+    @ViewBuilder
+    private func hintArea(theme: PSPalette, isDone: Bool, grows: Bool = false) -> some View {
+        Group {
+            if let coach = viewModel.coach, !isDone {
+                coachCard(coach, theme: theme)
+            } else if let session = viewModel.hint, !isDone {
+                hintCard(session, theme: theme)
+            } else {
+                hintSlot(theme: theme)
+            }
+        }
+        // At accessibility sizes the slot also takes the free room above the tools.
+        .frame(minHeight: Self.hintSlotHeight, maxHeight: grows || dynamicTypeSize.isAccessibilitySize ? .infinity : Self.hintSlotHeight)
+        .padding(.top, 10)
+        .padding(.horizontal, 16)
+    }
+
     /// The tool bar over the keypad, both glass, 8 pt apart (CODESPEC 3.2). In Notes mode the keypad
     /// gains a 1.5 pt accent outline.
     func bars(theme: PSPalette) -> some View {
@@ -511,7 +545,7 @@ extension GameView {
 
 /// The header's level name and timer. Only this view observes the clock, so a tick redraws it alone.
 private struct TimerButton: View {
-    @ObservedObject var clock: GameClock
+    var clock: GameClock
     let title: String
     let theme: PSPalette
     let showsTimer: Bool

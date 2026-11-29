@@ -1,33 +1,16 @@
 import Foundation
-import Combine
+import Observation
 
 /// Home (CODESPEC 3.1): the Continue card, the five levels and the sub-line.
 @MainActor
-final class MainMenuViewModel: ObservableObject {
-    @Published private(set) var stats: Stats
-    @Published private(set) var settings: Settings
-
+@Observable
+final class MainMenuViewModel {
     private let controller: AppController
-    private var cancellables: Set<AnyCancellable> = []
+    var stats: Stats { controller.stats }
+    var settings: Settings { controller.settings }
 
     init(controller: AppController) {
         self.controller = controller
-        self.stats = controller.stats
-        self.settings = controller.settings
-
-        controller.$stats
-            .receive(on: RunLoop.main)
-            .sink { [weak self] stats in
-                self?.stats = stats
-            }
-            .store(in: &cancellables)
-
-        controller.$settings
-            .receive(on: RunLoop.main)
-            .sink { [weak self] settings in
-                self?.settings = settings
-            }
-            .store(in: &cancellables)
     }
 
     /// The game the Continue card resumes.

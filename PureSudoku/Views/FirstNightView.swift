@@ -3,7 +3,7 @@ import SwiftUI
 /// First night (CODESPEC 11.3): welcome → Find my lowest glow → result. Shown once, the first time
 /// Night is active while `calibrated` is false. Skip applies Lights out.
 struct FirstNightView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psType) private var type
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step = Step.welcome
@@ -23,13 +23,13 @@ struct FirstNightView: View {
                 // Centred, so the eye rests on the tiles; scrolls when large text no longer fits.
                 ViewThatFits(in: .vertical) {
                     calibrate
-                    ScrollView(showsIndicators: false) { calibrate.padding(.top, 76) }
+                    ScrollView { calibrate.padding(.top, 76) }.scrollIndicators(.hidden)
                 }
             case .welcome, .result:
                 // Large text that no longer fits the screen scrolls (CODESPEC 9).
                 ViewThatFits(in: .vertical) {
                     message
-                    ScrollView(showsIndicators: false) { message }
+                    ScrollView { message }.scrollIndicators(.hidden)
                 }
             }
         }

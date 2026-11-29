@@ -3,24 +3,24 @@ import SwiftUI
 /// The Journal tab (CODESPEC 3.3): the streak and week, the Solved table, Assists, More
 /// (the settings the design does not place) and About. Every control is drawn from the palette.
 struct JournalView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @StateObject private var viewModel: StatsViewModel
-    @StateObject private var settingsModel: SettingsViewModel
+    private let viewModel: StatsViewModel
+    private let settingsModel: SettingsViewModel
     @State private var confirmsClear = false
 
-    /// The model is an autoclosure: StateObject builds it once, not on every parent redraw (issue 70).
-    init(viewModel: @autoclosure @escaping () -> StatsViewModel, settings: @autoclosure @escaping () -> SettingsViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
-        _settingsModel = StateObject(wrappedValue: settings())
+    /// These view models only read the controller, so a fresh one per redraw costs nothing and holds no state.
+    init(viewModel: StatsViewModel, settings: SettingsViewModel) {
+        self.viewModel = viewModel
+        settingsModel = settings
     }
 
     var body: some View {
         let settings = settingsModel.settings
-        ScrollView(showsIndicators: false) {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ScreenHead(title: "Journal", line: "Nothing here leaves this iPhone")
+                ScreenHead(title: "Journal", line: "Nothing here leaves this \(ScreenLayout.deviceName)")
                 Group {
                     streak
                     groupLabel("Solved")
@@ -35,11 +35,12 @@ struct JournalView: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 24)
-        }
+        }.scrollIndicators(.hidden)
         .overlay {
             if confirmsClear {
                 ConfirmPanel(theme: theme, title: "Clear all import photos?",
-                             message: "Your imported puzzles stay; only their photos are removed from this iPhone.",
+                             message: "Your imported puzzles stay; only their photos are removed from "
+                                 + "this \(ScreenLayout.deviceName).",
                              cancel: "Cancel", confirm: "Clear", onCancel: { confirmsClear = false }, onDismiss: { confirmsClear = false }, onConfirm: {
                     settingsModel.clearImportedImages()
                     confirmsClear = false
@@ -232,7 +233,7 @@ struct JournalView: View {
                 PSToggle(theme: theme, isOn: settings.hapticsEnabled, label: "Vibration", onChange: settingsModel.setHaptics)
                     .accessibilityIdentifier("journal_haptics")
             }
-            row("Keep import photos", sub: "Saved on this iPhone with the puzzle.") {
+            row("Keep import photos", sub: "Saved on this \(ScreenLayout.deviceName) with the puzzle.") {
                 PSToggle(theme: theme, isOn: settings.keepImportImages, label: "Keep import photos",
                          onChange: settingsModel.setKeepImportImages)
                     .accessibilityIdentifier("journal_keepImages")
@@ -253,7 +254,7 @@ struct JournalView: View {
     /// The privacy promise, the font licences and the version.
     private var about: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Everything stays on this iPhone. No account, no network, no analytics. "
+            Text("Everything stays on this \(ScreenLayout.deviceName). No account, no network, no analytics. "
                  + "Silent by design — no sounds or vibration unless you turn them on.")
                 .psFont(15)
                 .foregroundStyle(theme.ink2)
@@ -287,7 +288,7 @@ struct JournalView: View {
 
 /// The SIL Open Font License texts the bundled fonts require (Resources/Fonts), read from the app bundle.
 struct LicencesView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
     @Environment(\.dismiss) private var dismiss
 

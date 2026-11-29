@@ -1,4 +1,5 @@
 import XCTest
+import Observation
 @testable import PureSudoku
 
 @MainActor
@@ -251,17 +252,25 @@ final class GameViewModelTests: XCTestCase {
         let viewModel = GameViewModel(state: TestData.newGameState(), settings: Settings(), validator: SudokuValidator(),
                                       timeProvider: time)
         viewModel.handleSceneDidAppear()
-        var screenChanges = 0, clockChanges = 0
-        let screen = viewModel.objectWillChange.sink { screenChanges += 1 }
-        let label = viewModel.clock.objectWillChange.sink { clockChanges += 1 }
+        // onChange runs on the mutating thread (main here), so a plain box is safe.
+        final class Count: @unchecked Sendable { var value = 0 }
+        let screenChanges = Count(), clockChanges = Count()
+        // Observation fires once per arming, so each tick re-arms both watchers (what a view's body does).
+        func watch() {
+            withObservationTracking {
+                _ = (viewModel.state, viewModel.selectedCellID, viewModel.inputMode, viewModel.hint, viewModel.coach,
+                     viewModel.checkMessage, viewModel.isStuck, viewModel.canUndo, viewModel.isTimerRunning, viewModel.isPaused)
+            } onChange: { screenChanges.value += 1 }
+            withObservationTracking { _ = viewModel.clock.seconds } onChange: { clockChanges.value += 1 }
+        }
         for _ in 0..<31 {
+            watch()
             time.advance(1)
             await viewModel.tick()
         }
-        XCTAssertEqual(screenChanges, 0)
-        XCTAssertEqual(clockChanges, 31)
+        XCTAssertEqual(screenChanges.value, 0)
+        XCTAssertEqual(clockChanges.value, 31)
         XCTAssertEqual(viewModel.clock.seconds, 31)
-        _ = (screen, label)
     }
 
     /// Time comes from the start anchor: an early tick adds nothing, a late one adds what passed, and

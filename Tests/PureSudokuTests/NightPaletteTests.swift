@@ -1,11 +1,26 @@
 import XCTest
 import SwiftUI
+import Observation
 @testable import PureSudoku
 
 /// PureSudoku 2 colour model and Display & Night settings (CODESPEC 7.2, 11).
 @MainActor
 final class NightPaletteTests: XCTestCase {
     // MARK: Palette
+
+    /// Accessibility flags are not observable, so a view that builds a palette must track the controller's
+    /// refresh: otherwise Increase Contrast would not redraw it (the first-night screen reads only settings).
+    func testPaletteReadsRedrawWhenTheLookIsRefreshed() {
+        final class Fired: @unchecked Sendable { var value = false }
+        let fired = Fired()
+        withObservationTracking {
+            _ = Settings.default.palette(isNight: true)
+        } onChange: { fired.value = true }
+        let (controller, dir) = makeTestController()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        controller.refreshLook()
+        XCTAssertTrue(fired.value)
+    }
 
     /// Preset snapshots on glow scale 2 (CODESPEC 7.2, 11.3). They replace the styles.css snapshots,
     /// which were too dark to read.

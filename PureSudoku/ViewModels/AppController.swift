@@ -3,47 +3,53 @@ import UIKit
 import SwiftUI
 
 @MainActor
-final class AppController: ObservableObject {
-    @Published private(set) var settings: Settings
-    @Published private(set) var stats: Stats
-    @Published private(set) var activeGames: [Difficulty: GameState]
-    @Published private(set) var importedGames: [ImportedGame]
+@Observable
+final class AppController {
+    private(set) var settings: Settings
+    private(set) var stats: Stats
+    private(set) var activeGames: [Difficulty: GameState]
+    private(set) var importedGames: [ImportedGame]
     /// Per-technique learning progress (CODESPEC 12.4), keyed by `Technique.rawValue`.
-    @Published private(set) var techniqueProgress: [String: TechniqueProgress]
+    private(set) var techniqueProgress: [String: TechniqueProgress]
     /// True when technique_progress.json could not be loaded: never overwrite it this session, and
     /// credit nothing (hints are still noted in memory).
-    private var techniqueProgressLoadFailed = false
+    @ObservationIgnored private var techniqueProgressLoadFailed = false
     /// Which moves may still earn credit (CODESPEC 12.4), saved with the progress (`LearningFile`).
-    private(set) var learningLedger = LearningLedger()
+    @ObservationIgnored private(set) var learningLedger = LearningLedger()
     /// Files whose last save failed. An entry clears only when that same file saves again; while any
     /// is left, Home shows `saveFailureNotice` (CODESPEC 8).
-    @Published private(set) var failedSaves: Set<String> = []
+    private(set) var failedSaves: Set<String> = []
     /// Solves not yet both in the saved stats and saved as counted in their game (CODESPEC 8).
-    private var pendingCompletions: [PendingCompletion] = []
+    @ObservationIgnored private var pendingCompletions: [PendingCompletion] = []
     /// Set-aside copies (`name.corrupt-<time>.json`) the player has not yet acknowledged on Home
     /// (CODESPEC 8). Only acknowledged copy names are saved, in reset_notice.json.
-    @Published private(set) var resetCopies: [String] = []
+    private(set) var resetCopies: [String] = []
     /// The Night sheet, opened from the moon on any screen (CODESPEC 11.7).
-    @Published var showsNightSheet = false
+    var showsNightSheet = false
     /// Set by a game during Night, Hush and Goodnight. The root hides the home indicator for it, so
     /// the setting reaches the window from inside a pushed game.
-    @Published var hidesHomeIndicator = false
+    var hidesHomeIndicator = false
     /// Set by a game while Hush or Goodnight shows pure black; the root hides the build label for it.
-    @Published var showsBlackout = false
+    var showsBlackout = false
+    /// Wakes Hush or Goodnight. The root calls it for a tap beside the centred column on a wide window.
+    @ObservationIgnored var endBlackout: (() -> Void)?
+    /// Set by a confirmation panel: the root dims the palette beside the column to match, and a tap there dismisses.
+    var sideDim = 0.0
+    @ObservationIgnored var dismissSideDim: (() -> Void)?
     /// The first-night welcome → calibrate → result flow (CODESPEC 11.3).
-    @Published private(set) var showsFirstNight = false
+    private(set) var showsFirstNight = false
     /// This game's Drift steps, set by the game screen: the backlight follows the drifted glow.
-    @Published var driftSteps = 0
+    var driftSteps = 0
     /// Find my lowest glow is on screen: the backlight sits at its minimum so the tiles show the
     /// palette layer alone (CODESPEC 11.3).
-    @Published var isCalibrating = false
+    var isCalibrating = false
 
     /// The screen backlight Night wants now.
     var nightBacklight: CGFloat {
         PSPalette.backlight(glow: DriftController.apply(steps: driftSteps, to: settings).glow)
     }
     let afterDark: AfterDarkScheduler
-    private var suppressesFirstNight = false
+    @ObservationIgnored private var suppressesFirstNight = false
 
     private let persistence: PersistenceManager
     private let generatorService: SudokuGeneratorService
@@ -52,14 +58,14 @@ final class AppController: ObservableObject {
     private let timeProvider: TimeProvider
     private let imageStore: ImportedImageStore
     /// Images saved for an import screen that has not created its game yet; never treated as orphans.
-    private var pendingImageIDs: Set<String> = []
-    private var lastImageSave: Task<String?, Never>?
-    private var imageSavesInFlight = 0 // a photo is on disk before its id is pending, so cleanup waits
+    @ObservationIgnored private var pendingImageIDs: Set<String> = []
+    @ObservationIgnored private var lastImageSave: Task<String?, Never>?
+    @ObservationIgnored private var imageSavesInFlight = 0 // a photo is on disk before its id is pending, so cleanup waits
     /// True when imported_games.json could not be loaded. Its photos may still belong to the backup
     /// copy, so orphan cleanup is skipped for this session.
-    private var importedGamesLoadFailed = false
+    @ObservationIgnored private var importedGamesLoadFailed = false
     /// The image IDs the last orphan cleanup kept; cleanup runs again only when this set changes.
-    private var cleanedImageIDs: Set<String>?
+    @ObservationIgnored private var cleanedImageIDs: Set<String>?
     /// Solved imports kept in imported_games.json; older solved ones are dropped (CODESPEC 8).
     static let keptSolvedImports = 20
 
@@ -414,7 +420,16 @@ final class AppController: ObservableObject {
     }
 
     /// The look is worked out on read, so Night after dark follows the clock, and a fresh install the system style.
-    var look: Look { afterDark.look(settings, systemIsDark: systemIsDark()) }
+    var look: Look {
+        _ = lookRefreshes // read so `refreshLook()` re-evaluates this
+        return afterDark.look(settings, systemIsDark: systemIsDark())
+    }
+    private var lookRefreshes = 0
+    /// Night after dark, the system style and the accessibility traits change outside the model: re-read `look`.
+    func refreshLook() {
+        lookRefreshes &+= 1
+        AccessibilityRevision.shared.value &+= 1
+    }
     /// Only Night brings the bedtime behaviour; Dark is an ordinary theme.
     var isNight: Bool { look == .night }
     var palette: PSPalette { settings.palette(look: look) }
@@ -455,7 +470,7 @@ final class AppController: ObservableObject {
 
     private func afterDarkBoundary() {
         let reduceMotion = UIAccessibility.isReduceMotionEnabled
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.6)) { objectWillChange.send() }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.6)) { refreshLook() }
         updateFirstNight()
     }
 
@@ -733,7 +748,7 @@ extension AppController {
     var resetNotice: String? {
         guard !resetData.isEmpty else { return nil }
         return "Some saved data couldn’t be read, so your \(resetData.formatted(.list(type: .and))) started over. "
-            + "The old data was kept on this iPhone."
+            + "The old data was kept on this \(ScreenLayout.deviceName)."
     }
 
     /// Saves every set-aside copy on disk as acknowledged. If that save fails, the notice shows

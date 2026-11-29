@@ -3,9 +3,9 @@ import SwiftUI
 /// The Play tab (CODESPEC 3.1): the date and the moon, the title, the Continue card, the
 /// five levels and saved imports. Import is the round button beside the tab bar.
 struct HomeView: View {
-    @EnvironmentObject private var controller: AppController
+    @Environment(AppController.self) private var controller
     @Environment(\.psPalette) private var theme
-    @ObservedObject var viewModel: MainMenuViewModel
+    var viewModel: MainMenuViewModel
     let onContinue: (Difficulty) -> Void
     let onNew: (Difficulty) -> Void
     let onOpenImport: (ImportedGame) -> Void
@@ -14,7 +14,7 @@ struct HomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenHead(title: "Sudoku Masters", line: viewModel.dateLine())
                 Group {
@@ -34,7 +34,7 @@ struct HomeView: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 24)
-        }
+        }.scrollIndicators(.hidden)
         .overlay { confirmation }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("homeView")
@@ -208,7 +208,7 @@ struct HomeView: View {
     @ViewBuilder
     private var confirmation: some View {
         if let imported = deleting {
-            ConfirmPanel(theme: theme, title: "Delete this import?", message: "Its progress and photo are removed from this iPhone.",
+            ConfirmPanel(theme: theme, title: "Delete this import?", message: "Its progress and photo are removed from this \(ScreenLayout.deviceName).",
                          cancel: "Cancel", confirm: "Delete", onCancel: { deleting = nil }, onDismiss: { deleting = nil }, onConfirm: {
                 controller.deleteImportedGame(id: imported.id)
                 deleting = nil
@@ -238,10 +238,13 @@ struct ConfirmPanel: View {
     let onDismiss: () -> Void
     let onConfirm: () -> Void
 
+    @Environment(AppController.self) private var controller
+    private var dim: Double { theme.isNight ? 0.92 : 0.18 }
+
     var body: some View {
         ZStack {
             // Near-black at night, so the screen behind does not show around the card.
-            Color.black.opacity(theme.isNight ? 0.92 : 0.18)
+            Color.black.opacity(dim)
                 .ignoresSafeArea()
                 .onTapGesture(perform: onDismiss)
             PopoverCard(theme: theme) {
@@ -261,6 +264,10 @@ struct ConfirmPanel: View {
             .accessibilityAction(.escape, onDismiss)
             .accessibilityIdentifier("confirmDialog")
         }
+        // The column is not the window on iPad: dim the sides too (CODESPEC 0).
+        .onAppear { controller.sideDim = dim; controller.dismissSideDim = onDismiss }
+        .onChange(of: dim) { _, new in controller.sideDim = new }
+        .onDisappear { controller.sideDim = 0; controller.dismissSideDim = nil }
     }
 
     private var content: some View {

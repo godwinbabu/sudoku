@@ -1,6 +1,6 @@
 # AGENTS
 
-PureSudoku is an offline iPhone Sudoku app. It is comfortable to use in bed, in the dark, without waking someone nearby. These rules apply to every coding agent.
+PureSudoku is an offline iPhone and iPad Sudoku app. It is comfortable to use in bed, in the dark, without waking someone nearby. These rules apply to every coding agent.
 
 ## Source of truth
 

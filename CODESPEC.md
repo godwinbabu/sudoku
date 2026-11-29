@@ -1,6 +1,6 @@
 # Sudoku Masters specification
 
-Sudoku Masters is an offline Sudoku app for iPhone. It teaches solving techniques and is comfortable to use in bed, in the dark, without waking someone nearby.
+Sudoku Masters is an offline Sudoku app for iPhone and iPad. It teaches solving techniques and is comfortable to use in bed, in the dark, without waking someone nearby.
 
 This file is the source of truth for the behaviour, features and tests of the app. "PureSudoku" is the code name. It names the Xcode targets, the module and the test targets.
 
@@ -9,10 +9,16 @@ Each section ends with the tests it needs. Code comments cite the section number
 ## 0. Tech stack and project setup
 
 - Display name: Sudoku Masters. The target, module, bundle id and test targets keep the name PureSudoku.
-- Platform: iOS only, iPhone screens. iPad is not required.
+- Platform: iOS, on iPhone and iPad.
+  - Layout follows the window size, not the device. The app works in a full screen, Split View, Slide Over, Stage Manager and on a foldable iPhone that resizes at run time.
+  - Content is one column. The column is at most 840 pt wide and centred; the screen's background fills the rest. The board is square and never wider than the column.
+  - A confirmation's dim layer covers the whole window, not only the column. A tap on it beside the column cancels.
+  - iPhone: portrait only (and upside down), as before. iPad: every orientation.
+  - The app has one window. One saved game, one set of settings and one screen brightness are shared, so a second window would fight over them.
+  - Text that names the device ("this iPhone") says "this iPad" on an iPad. The camera permission text cannot change by device, so it says "this device".
 - Language: Swift 5 or later.
 - UI framework: SwiftUI. Use a small `UIViewRepresentable` bridge only when UIKit is much easier.
-- Minimum iOS version: iOS 16.
+- Minimum iOS version: iOS 18.
 - Architecture: MVVM with three layers:
   - The Sudoku engine holds pure logic that is easy to test.
   - View models hold UI state.
@@ -308,7 +314,7 @@ The SwiftUI view is `GameView`. From top to bottom:
    - In the middle, the level (Bricolage 21, 800) and the timer (15 pt, ink2). A tap on the timer pauses the game.
    - A glass capsule that holds the moon (opens the Night sheet, Section 11.7) and More.
 2. Board, 8 pt below the row:
-   - Its width is the screen width minus 12 pt (6 pt from each edge). It is smaller only on a screen too short for it. On wider phones it grows with the screen. At 390 pt it is 378 pt wide with 42 pt cells.
+   - Its width is the screen width minus 12 pt (6 pt from each edge). It is smaller only on a screen too short for it, down to 120 pt. Below that, the header, board and hint slot scroll, and the tool bar and keypad stay at the bottom. There the hint card takes the height it needs. On wider windows it grows until the column is full (Section 0), so at most 828 pt. At 390 pt it is 378 pt wide with 42 pt cells.
    - Cells sit on surface with 12 pt corners and a 1 pt edge outline. Line separates cells and lineMajor separates boxes. There is no outer frame.
    - Line widths follow Clarity (Section 11.3). Cell states are in Section 7.3.
 3. Hint slot (170 pt, 10 pt below the board):
@@ -374,7 +380,7 @@ Tests:
 
 ### 3.3 Journal (stats and settings)
 
-The SwiftUI view is `JournalView`. It has the header line "Nothing here leaves this iPhone" and the title "Journal". Groups are surface cards (26 pt corners) under 15 pt ink2 labels.
+The SwiftUI view is `JournalView`. It has the header line "Nothing here leaves this iPhone" (this iPad on an iPad) and the title "Journal". Groups are surface cards (26 pt corners) under 15 pt ink2 labels.
 
 - Streak card:
   - The current streak (Bricolage 40, 800) over "days in a row".
@@ -403,7 +409,7 @@ The SwiftUI view is `JournalView`. It has the header line "Nothing here leaves t
   - Imported photos · Clear. It asks first, with a custom confirmation.
   - Show build number.
 - About:
-  - "Everything stays on this iPhone. No account, no network, no analytics. Silent by design — no sounds or vibration unless you turn them on."
+  - "Everything stays on this iPhone (iPad on an iPad). No account, no network, no analytics. Silent by design — no sounds or vibration unless you turn them on."
   - Licences pushes `LicencesView`. It shows the SIL Open Font License text of Bricolage Grotesque and DM Sans, read from Resources/Fonts.
   - One selectable line, for example "Version 1.0 (412) · 5e4a202". It holds the marketing version, the build number and the short commit SHA.
     - The build number is the commit count. The "Stamp build number" build phase writes it into the built Info.plist.
@@ -440,7 +446,7 @@ Tests:
 It has three steps (`ImportPuzzleViewModel.step`). They change with a 300 ms fade (none with Reduce Motion).
 
 Source:
-- Title "Import a puzzle" (serif 32). Text: "From a newspaper, a book or a screenshot. The photo is read on this iPhone and never uploaded."
+- Title "Import a puzzle" (serif 32). Text: "From a newspaper, a book or a screenshot. The photo is read on this iPhone (iPad on an iPad) and never uploaded."
 - Four option cards:
   - Take a photo (Camera). It is disabled with "No camera on this device" when there is no camera.
   - Choose from Photos ("Screenshots work best").
@@ -1022,7 +1028,7 @@ struct Stats: Codable {
 Damaged files:
 
 - A file that reads but cannot be decoded is moved aside as `name.corrupt-<time>.json`. That data starts over.
-- Home then shows a calm notice: a hairline box, no fill, with an outline OK button. It names what was reset and says "The old data was kept on this iPhone."
+- Home then shows a calm notice: a hairline box, no fill, with an outline OK button. It names what was reset and says "The old data was kept on this iPhone." (iPad on an iPad).
 - The notice comes from the set-aside copies on disk, so it cannot be lost. It lists every copy the player has not acknowledged.
 - Tapping OK saves the copy names as acknowledged in `reset_notice.json`. If that save fails, or that file is damaged, the notice shows again at the next launch.
 - A later corruption shows the notice again for the new copy only.
@@ -1118,7 +1124,7 @@ Testing requirements:
   - Stats streak and time tests.
   - Persistence round-trip tests.
   - Solver correctness oracle: run the logical solver step by step over a seeded corpus of puzzles (400 generated puzzles, plus the bundled pre-graded puzzles). Check every elimination and placement against the known solution. Zero failures are allowed.
-  - Hint latency: an XCTest `measure` benchmark for one hint on a hard board. The simulator baseline fails the test on a large regression. Each release also gets a manual check on the oldest supported iPhone (iPhone 8 for iOS 16).
+  - Hint latency: an XCTest `measure` benchmark for one hint on a hard board. The simulator baseline fails the test on a large regression. Each release also gets a manual check on the oldest supported iPhone (iPhone XS for iOS 18).
 - UI tests, core happy paths:
   - Launch, pick Easy, enter a few cells, go back.
   - Launch, pick Hard, toggle Notes mode, add a note, reset.
