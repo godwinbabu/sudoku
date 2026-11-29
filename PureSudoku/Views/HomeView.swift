@@ -16,7 +16,10 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ScreenHead(title: "Sudoku Masters", line: viewModel.dateLine())
+                // Redrawn each minute, so the date moves on at midnight while Home stays open.
+                ClockReader { now in
+                    ScreenHead(title: "Sudoku Masters", line: viewModel.dateLine(at: now))
+                }
                 Group {
                     if let notice = controller.resetNotice {
                         resetNotice(notice)

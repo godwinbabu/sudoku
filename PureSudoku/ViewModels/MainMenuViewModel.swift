@@ -39,8 +39,7 @@ final class MainMenuViewModel {
         return controller.makeImportedGameViewModel(id: importID)
     }
 
-    /// "Saturday night · 6-night streak".
-    /// Home's date line, "Saturday, November 21" . No streak here: no streak pressure (CODESPEC 3.1).
+    /// Home's date line, "Saturday, November 21". No streak here: no streak pressure (CODESPEC 3.1).
     func dateLine(at date: Date = Date(), calendar: Calendar = .current, locale: Locale = .current) -> String {
         date.formatted(Date.FormatStyle(locale: locale, calendar: calendar).weekday(.wide).month(.wide).day())
     }

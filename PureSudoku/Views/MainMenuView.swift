@@ -238,6 +238,7 @@ struct ScreenHead: View {
             HStack {
                 if let line {
                     Text(line).psFont(15, weight: .medium).foregroundStyle(theme.ink2)
+                        .accessibilityIdentifier("screenHead_line")
                 }
                 Spacer(minLength: 8)
                 NightButton()

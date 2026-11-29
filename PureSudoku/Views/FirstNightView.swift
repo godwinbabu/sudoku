@@ -61,13 +61,16 @@ struct FirstNightView: View {
                 .psFont(30)
                 .foregroundStyle(theme.accent)
                 .accessibilityHidden(true)
-            let greeting = Self.greeting(hour: Calendar.current.component(.hour, from: Date()))
-            Text(done ? "Glow set to \(Int(controller.settings.glow))%." : greeting)
-                .psFont(36, weight: .medium, design: .serif)
-                .foregroundStyle(theme.ink)
-                .padding(.top, 22)
-                .padding(.bottom, 12)
-                .accessibilityAddTraits(.isHeader)
+            // Redrawn each minute, so the greeting follows the clock while the screen stays open.
+            ClockReader { now in
+                Text(done ? "Glow set to \(Int(controller.settings.glow))%."
+                          : Self.greeting(hour: Calendar.current.component(.hour, from: now)))
+                    .psFont(36, weight: .medium, design: .serif)
+                    .foregroundStyle(theme.ink)
+                    .padding(.top, 22)
+                    .padding(.bottom, 12)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Text(body)
                 .psFont(17)
                 .foregroundStyle(theme.ink2)

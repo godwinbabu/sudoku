@@ -889,3 +889,45 @@ extension PureSudokuUITests {
         return drawn ? Int(rgba[0]) + Int(rgba[1]) + Int(rgba[2]) : -1
     }
 }
+
+/// Clock text moves on while its screen stays open: `-uiTestClock` starts the screen clock just before
+/// a boundary, then the test waits for the text to change without leaving the screen.
+extension PureSudokuUITests {
+    private func waitForLabel(_ element: XCUIElement, _ predicate: String, _ value: String, timeout: TimeInterval) -> Bool {
+        let change = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label \(predicate) %@", value), object: element)
+        return XCTWaiter().wait(for: [change], timeout: timeout) == .completed
+    }
+
+    /// Home's date line moves on at midnight (CODESPEC 3.1).
+    func testHomeDateLineMovesOnAtMidnight() {
+        let app = launchApp(["-uiTestClock", "2026-11-30T23:59:30"])
+        let line = app.staticTexts["screenHead_line"]
+        XCTAssertTrue(line.waitForExistence(timeout: 5))
+        let before = line.label
+        XCTAssertTrue(waitForLabel(line, "!=", before, timeout: 50), "the date moved on while Home stayed open")
+    }
+
+    /// The Solved greeting follows the clock past noon while the panel stays open (CODESPEC 3.2).
+    func testSolvedGreetingMovesOnAtNoon() {
+        let app = launchApp(["-uiTestNearlySolved", "-uiTestClock", "2026-11-30T11:58:30"])
+        openPointingLesson(in: app)
+        stepToPractise(in: app)
+        app.buttons["lesson_practise"].tap()
+        firstEmptyCell(in: app).tap()
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'number_' AND isEnabled == true")).firstMatch.tap()
+        let greeting = app.staticTexts["solved_greeting"]
+        XCTAssertTrue(greeting.waitForExistence(timeout: 3))
+        XCTAssertEqual(greeting.label, "Good morning", "solved before noon")
+        XCTAssertTrue(waitForLabel(greeting, "==", "Good afternoon", timeout: 100), "the greeting moved on at noon")
+    }
+
+    /// The first-night greeting follows the clock past noon while the flow stays open (CODESPEC 11.3).
+    func testFirstNightGreetingMovesOnAtNoon() {
+        let app = launchApp(["-uiTestFirstNight", "-uiTestClock", "2026-11-30T11:59:00"], skipFirstNight: false)
+        app.buttons["nightButton"].tap()
+        XCTAssertTrue(app.buttons["night_appearance_night"].waitForExistence(timeout: 2))
+        app.buttons["night_appearance_night"].tap()
+        XCTAssertTrue(app.staticTexts["Good morning."].waitForExistence(timeout: 5), "shown before noon")
+        XCTAssertTrue(app.staticTexts["Good afternoon."].waitForExistence(timeout: 80), "the greeting moved on at noon")
+    }
+}
